@@ -118,6 +118,9 @@ void Storage::WritePatch(uint16_t slot) {
   for (uint8_t i = 0; i < PATCH_SIZE; ++i) {
     uint8_t n = pgm_read_byte(kPatchBits + i) & 0x0f;
     uint8_t v = n == 1 ? src[i] != 0 : src[i];
+    if (uint8_t(i - 68) < 3) {  // Category bits in the names' free bit 7.
+      v |= (src[82] >> (i - 68)) << 7;
+    }
     for (; n; --n, ++bit, v >>= 1) {
       if (v & 1) {
         load_buffer_[bit >> 3] |= 1 << (bit & 7);
@@ -152,18 +155,30 @@ void Storage::LoadPatch(uint16_t slot) {
     }
     load_buffer_[i] = v;
   }
+  for (uint8_t k = 0; k < 3; ++k) {
+    load_buffer_[82] |= (load_buffer_[68 + k] >> 7) << k;
+    load_buffer_[68 + k] &= 0x7f;
+  }
   // Erased EEPROM unpacks to shape 63: no version, so the load is refused.
   load_buffer_[91] = load_buffer_[0] < WAVEFORM_LAST ? '+' : 0;
   AcceptData(part.mutable_patch(), load_buffer_);
 }
 
 /* static */
-void Storage::LoadPatchName(uint8_t* destination, uint16_t slot) {
+uint8_t Storage::LoadPatchName(uint8_t* destination, uint16_t slot) {
+  // Returns the category. Erased slots keep chars 3-7 at 0xff.
   uint8_t b[kPatchNameSize + 1];  // Bit 394 = byte 49, bit 2.
   LoadBytes<Patch>(b, 49, sizeof(b), slot);
+  uint8_t category = 0;
   for (uint8_t i = 0; i < kPatchNameSize; ++i) {
-    destination[i] = (b[i] >> 2) | (b[i + 1] << 6);
+    uint8_t c = (b[i] >> 2) | (b[i + 1] << 6);
+    if (i < 3) {
+      category |= (c >> 7) << i;
+      c &= 0x7f;
+    }
+    destination[i] = c;
   }
+  return category;
 }
 
 /* static */

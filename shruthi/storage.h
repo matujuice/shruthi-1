@@ -110,7 +110,7 @@ class Storage {
 
   static void WritePatch(uint16_t slot);
   static void LoadPatch(uint16_t slot);
-  static void LoadPatchName(uint8_t* destination, uint16_t slot);
+  static uint8_t LoadPatchName(uint8_t* destination, uint16_t slot);
 
   template<typename T>
   static uint8_t AcceptData(T* ptr, uint8_t* data) {

@@ -103,7 +103,8 @@ class Patch {
   // Offset: 76-84. [1..3]: FX type, amount, param (offsets 77-79).
   // [4]: patch volume (offset 80). [5]: sub through the FX (offset 81).
   // Storage keeps 2 bits of [1]: bit 2 and [5] go in bit 5 of op_data_[0]
-  // and op_data_[2] (operand sources are < 32).
+  // and op_data_[2] (operand sources are < 32). [6]: category (offset 82),
+  // stored in bit 7 of the first 3 name chars (names are < 128).
   uint8_t extra_data_[8];
 
   // Offset: 84-92

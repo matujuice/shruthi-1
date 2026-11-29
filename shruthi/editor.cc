@@ -676,9 +676,13 @@ static const uint8_t kTickerLength = sizeof(boot_ticker);
 // cells before 0 are blank. The last boot step shows the hammer and sickle.
 static const uint8_t kTickerSteps = kTickerLength;
 
-// 0 = show the memory (INT/EXT), 1 = edited since load, 2 = just reloaded.
+// 0 = show the category when browsing, 1 = edited since load, 2 = just reloaded.
 static uint8_t preset_status_;
 static uint8_t browse_name_[8];  // Name of the slot shown on PRESET.
+static uint8_t browse_category_;
+// Patch categories, 4 chars each (Patch::extra_data_[6]).
+static const prog_char category_names[] PROGMEM =
+  "----BASSLEADPADSKEYS FX PERCMISC";
 static const prog_char* popup_text_;  // 8 chars, second popup row.
 
 // Save page: the selected number is in the off phase of its blink.
@@ -1113,10 +1117,11 @@ void Editor::set_edited_item_number(int16_t value) {
   }
   current_patch_number_ = value;
   
-  Storage::LoadPatchName(browse_name_, edited_item_number());
+  browse_category_ = Storage::LoadPatchName(browse_name_, edited_item_number());
   for (uint8_t i = 0; i < 8; ++i) {
     if (browse_name_[i] >= 0x80) {  // Blank EEPROM: dashes, as stock.
       memset(browse_name_, '-', 8);
+      browse_category_ = 0;
       break;
     }
   }
@@ -1160,11 +1165,11 @@ void Editor::OnLoadSaveClick() {
 
 // PATCH menu items, 10 chars each, in PatchItem order.
 static const prog_char patch_items[] PROGMEM =
-  "load      quick savesave as   save here reload    compare   "
+  "load      quick savesave as   save here cat       reload    compare   "
   "delete    random    send patchbackup all back      ";
 
 enum PatchItem {
-  PI_LOAD, PI_QUICK_SAVE, PI_SAVE_AS, PI_SAVE_HERE, PI_RELOAD, PI_COMPARE,
+  PI_LOAD, PI_QUICK_SAVE, PI_SAVE_AS, PI_SAVE_HERE, PI_CATEGORY, PI_RELOAD, PI_COMPARE,
   PI_DELETE, PI_RANDOM, PI_SEND, PI_BACKUP, PI_BACK
 };
 
@@ -1181,6 +1186,7 @@ uint8_t Editor::PatchMenu(uint8_t* items) {
       items[n++] = PI_QUICK_SAVE;
     }
     items[n++] = PI_SAVE_AS;
+    items[n++] = PI_CATEGORY;
     if (edited) {
       items[n++] = PI_RELOAD;
       items[n++] = PI_COMPARE;
@@ -1332,6 +1338,17 @@ void Editor::OnPatchMenuClick() {
       cursor_ = 0;
       set_edited_item_number(edited_item_number());
       break;
+    case PI_CATEGORY:
+      {
+        // Next category; stays in the menu, saved with the patch.
+        uint8_t* c = &part.mutable_patch()->extra_data_[6];
+        *c = (*c + 1) & 7;
+        preset_status_ = 1;  // EDITED *
+        action_ = ACTION_MENU;
+        PatchMenu(items);  // Edited adds items: follow the category item.
+        for (cursor_ = 0; items[cursor_] != PI_CATEGORY; ++cursor_) { }
+      }
+      break;
     case PI_RELOAD:
       ReloadPatch();
       break;
@@ -1429,7 +1446,7 @@ void Editor::OnLoadSaveIncrement(int8_t increment) {
 
 /* static */
 void Editor::DisplayLoadSavePage() {
-  // 012  FUNK WAH / 012  INT: number in the tall font (at most 6 glyphs),
+  // 012  FUNK WAH / 012  BASS: number in the tall font (at most 6 glyphs),
   // name on top, then the memory, EDITED *, RELOADED, SAVE [ok] or COMPARE.
   memset(line_buffer_, ' ', sizeof(line_buffer_));
   char* row_1 = line_buffer_ + kLcdWidth + 1;
@@ -1439,12 +1456,19 @@ void Editor::DisplayLoadSavePage() {
     uint8_t items[11];
     uint8_t count = PatchMenu(items);
     memcpy_P(line_buffer_, PSTR("PATCH"), 5);
-    line_buffer_[kLcdWidth - 3] = '1' + cursor_;
-    line_buffer_[kLcdWidth - 2] = '/';
-    line_buffer_[kLcdWidth - 1] = '0' + count;
-    line_buffer_[kLcdWidth] = '\0';
+    char* p = line_buffer_ + kLcdWidth;  // "3/10": up to 10 items.
+    *p = '\0';
+    *--p = '0' + count % 10;
+    if (count > 9) *--p = '1';
+    *--p = '/';
+    *--p = '1' + cursor_ % 10;
+    if (cursor_ > 8) *--p = '1';
     row_1[0] = 0x7e;
     memcpy_P(row_1 + 1, patch_items + 10 * items[cursor_], 10);
+    if (items[cursor_] == PI_CATEGORY) {
+      memcpy_P(row_1 + 5,
+          category_names + 4 * (part.patch().extra_data_[6] & 7), 4);
+    }
     display.set_cursor_position(kLcdNoCursor);
     PrintLines();
     return;
@@ -1462,12 +1486,10 @@ void Editor::DisplayLoadSavePage() {
   const prog_char* status =
       action_ == ACTION_SAVE ? PSTR("SAVE") :
       action_ == ACTION_COMPARE ? PSTR("COMPARE") :
-      browsing ?
-          (n < StorageConfiguration<Patch>::num_internal ? PSTR("INT") :
-              PSTR("EXT")) :
+      browsing ? category_names + 4 * browse_category_ :
       preset_status_ == 1 ? PSTR("EDITED *") :
       preset_status_ == 2 ? PSTR("RELOADED") : PSTR("LOADED");
-  memcpy_P(row_1 + 5, status, strlen_P(status));
+  memcpy_P(row_1 + 5, status, browsing ? 4 : strlen_P(status));
   uint8_t cursor = kLcdNoCursor;
   if (action_ == ACTION_SAVE) {
     if (empty_patch_) {

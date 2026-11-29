@@ -192,8 +192,10 @@ def store(p):
 
 def pack(p):
   out, bit = bytearray(PACKED_SIZE), 0
-  for v, w in zip(p, PATCH_BITS):
+  for i, (v, w) in enumerate(zip(p, PATCH_BITS)):
     n = w & 15
+    if 68 <= i < 71:  # Category p[82] in bit 7 of the first 3 name chars.
+      v |= ((p[82] >> (i - 68)) & 1) << 7
     if n == 1:
       v = int(v != 0)
     elif w & 0x80:
@@ -215,6 +217,9 @@ def unpack(b):
       v |= (0xff << n) & 0xff
     p[i] = v
     bit += n
+  for k in range(3):
+    p[82] |= (p[68 + k] >> 7) << k
+    p[68 + k] &= 0x7f
   p[91] = ord('+') if p[0] < 36 else 0  # WAVEFORM_LAST; erased = 63.
   return p
 
@@ -333,6 +338,8 @@ def self_test():
   to_plus(q)
   assert q[77] == 2 and q[84] == 1 and q[86] == 0x11 and q[91] == ord('+')
   assert unpack(pack(q)) == q and unpack(ERASED * PACKED_SIZE)[91] == 0
+  q[82] = 5
+  assert unpack(pack(q)) == q and pack(q)[49:52] != pack(p)[49:52]
   assert NUM_INTERNAL == 30 and NUM_EXTERNAL == 124
   assert sum(w & 15 for w in PATCH_BITS) == 8 * PACKED_SIZE
   memory = bytearray(ERASED * (INTERNAL_EEPROM + BANK_SIZE))
