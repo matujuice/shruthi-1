@@ -1020,7 +1020,7 @@ bool Editor::PopupTick() {
   if (!popup_until_) {
     // Save page: the selected number or OK blinks, faster while edited.
     uint8_t hidden = current_page_ == PAGE_LOAD_SAVE &&
-        action_ == ACTION_SAVE && (cursor_ == 0 || cursor_ >= kLcdWidth - 4) &&
+        action_ == ACTION_SAVE && (cursor_ == 0 || cursor_ >= kLcdWidth - 3) &&
         (milliseconds() >> (display_mode_ == DISPLAY_MODE_EDIT ? 7 : 8)) & 1;
     if (hidden != number_hidden_) {
       number_hidden_ = hidden;
@@ -1134,7 +1134,7 @@ void Editor::set_edited_item_number(int16_t value) {
 
 /* static */
 uint8_t Editor::is_cursor_at_valid_position() {
-  uint16_t allowed_cursor_positions = 0x0ff7;
+  uint16_t allowed_cursor_positions = 0x1ff7;  // 12: category.
   return ((1 << cursor_) & allowed_cursor_positions) != 0;
 }
 
@@ -1153,7 +1153,7 @@ void Editor::OnLoadSaveClick() {
     if (!is_cursor_at_valid_position()) {
       display_mode_ = DISPLAY_MODE_OVERVIEW;
     }
-    if (cursor_ >= kLcdWidth - 4) {
+    if (cursor_ >= kLcdWidth - 3) {
       Storage::WritePatch(edited_item_number());
       loaded_patch_ = edited_item_number();
       action_ = ACTION_LOAD;
@@ -1412,7 +1412,7 @@ void Editor::OnLoadSaveIncrement(int8_t increment) {
       if (new_cursor > 0 && new_cursor < 4) {
         new_cursor = increment > 0 ? 4 : 0;  // The number is one slot.
       }
-      if (new_cursor >= 0 && new_cursor <= kLcdWidth - 4) {  // 12 = ok.
+      if (new_cursor >= 0 && new_cursor <= kLcdWidth - 3) {  // 13 = ok.
         cursor_ = new_cursor;
       }
     } else {
@@ -1424,6 +1424,9 @@ void Editor::OnLoadSaveIncrement(int8_t increment) {
         if (value >= 32 && value < 128) {  // >= 0x80 reads as an erased slot.
           part.mutable_patch()->name[cursor_ - 4] = value;
         }
+      } else if (cursor_ == 4 + kPatchNameSize) {
+        uint8_t* c = &part.mutable_patch()->extra_data_[6];
+        *c = (*c + increment) & 7;
       }
     }
   } else if (action_ == ACTION_LOAD) {
@@ -1434,7 +1437,7 @@ void Editor::OnLoadSaveIncrement(int8_t increment) {
 /* static */
 void Editor::DisplayLoadSavePage() {
   // 012  FUNK WAH / 012  bas: number in the tall font (at most 6 glyphs),
-  // name on top, then the memory, EDITED *, RELOADED, SAVE [ok] or COMPARE.
+  // name on top, then the memory, EDITED *, RELOADED, SAVE cat ok or COMPARE.
   memset(line_buffer_, ' ', sizeof(line_buffer_));
   char* row_1 = line_buffer_ + kLcdWidth + 1;
   if (action_ == ACTION_MENU) {
@@ -1472,16 +1475,20 @@ void Editor::DisplayLoadSavePage() {
   memcpy_P(row_1 + 5, status, browsing ? 3 : strlen_P(status));
   uint8_t cursor = kLcdNoCursor;
   if (action_ == ACTION_SAVE) {
+    // 012* SAVE bas ok
     if (empty_patch_) {
-      row_1[10] = '*';  // Target slot is empty.
+      row_1[3] = '*';  // Target slot is empty.
     }
-    if (!number_hidden_ || cursor_ < kLcdWidth - 4) {
-      row_1[13] = 'o';
-      row_1[14] = 'k';
+    memcpy_P(row_1 + 10,
+        category_names + 3 * (part.patch().extra_data_[6] & 7), 3);
+    if (!number_hidden_ || cursor_ < kLcdWidth - 3) {
+      row_1[14] = 'o';
+      row_1[15] = 'k';
     }
     if (is_cursor_at_valid_position()) {
-      // Name: on its letter, top row. The number blinks instead.
-      cursor = cursor_ ? cursor_ + 1 : kLcdNoCursor;
+      // Name letter (top row) or category (bottom row). The number blinks.
+      cursor = cursor_ == 4 + kPatchNameSize ? kLcdWidth + 10 :
+          cursor_ ? cursor_ + 1 : kLcdNoCursor;
     }
   }
   display.set_cursor_position(cursor);
