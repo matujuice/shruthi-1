@@ -154,8 +154,6 @@ static const prog_char page_titles[] PROGMEM =
   "PERFORM MODE    ";
 
 static const prog_char lfo_mode_names[] PROGMEM = "fretrghldonehlf";
-// Patch categories (Patch::extra_data_[6]): PATCH menu, save page, browsing.
-static const prog_char category_names[] PROGMEM = "---basleapadkeyfx prcmsc";
 
 static const prog_char osc_names[] PROGMEM = "offsawsqrtrizswzrsztrzplzsypad fmwavtmpdigmetbowslporgmalusr8btcrupwmnoivowbelpolcelclpfemfmtfrmreselevibplk";
 
@@ -682,6 +680,9 @@ static const uint8_t kTickerSteps = kTickerLength;
 static uint8_t preset_status_;
 static uint8_t browse_name_[8];  // Name of the slot shown on PRESET.
 static uint8_t browse_category_;
+// Patch categories, 4 chars each (Patch::extra_data_[6]).
+static const prog_char category_names[] PROGMEM =
+  "----BASSLEADPADSKEYS FX PERCMISC";
 static const prog_char* popup_text_;  // 8 chars, second popup row.
 
 // Save page: the selected number is in the off phase of its blink.
@@ -1168,8 +1169,7 @@ static const prog_char patch_items[] PROGMEM =
   "delete    random    send patchbackup all back      ";
 
 enum PatchItem {
-  PI_LOAD, PI_QUICK_SAVE, PI_SAVE_AS, PI_SAVE_HERE, PI_CATEGORY, PI_RELOAD,
-  PI_COMPARE,
+  PI_LOAD, PI_QUICK_SAVE, PI_SAVE_AS, PI_SAVE_HERE, PI_CATEGORY, PI_RELOAD, PI_COMPARE,
   PI_DELETE, PI_RANDOM, PI_SEND, PI_BACKUP, PI_BACK
 };
 
@@ -1448,7 +1448,7 @@ void Editor::OnLoadSaveIncrement(int8_t increment) {
 
 /* static */
 void Editor::DisplayLoadSavePage() {
-  // 012  FUNK WAH / 012  bas: number in the tall font (at most 6 glyphs),
+  // 012  FUNK WAH / 012  BASS: number in the tall font (at most 6 glyphs),
   // name on top, then the memory, EDITED *, RELOADED, SAVE cat ok or COMPARE.
   memset(line_buffer_, ' ', sizeof(line_buffer_));
   char* row_1 = line_buffer_ + kLcdWidth + 1;
@@ -1468,11 +1468,11 @@ void Editor::DisplayLoadSavePage() {
     row_1[0] = 0x7e;
     memcpy_P(row_1 + 1, patch_items + 10 * items[cursor_], 10);
     uint8_t cursor = kLcdNoCursor;
-    if (items[cursor_] == PI_CATEGORY) {  // >cat bas, edit cursor on bas.
+    if (items[cursor_] == PI_CATEGORY) {
       memcpy_P(row_1 + 5,
-          category_names + 3 * (part.patch().extra_data_[6] & 7), 3);
+          category_names + 4 * (part.patch().extra_data_[6] & 7), 4);
       if (display_mode_ == DISPLAY_MODE_EDIT) {
-        cursor = kLcdWidth + 5;  // Bottom row, column 5.
+        cursor = kLcdWidth + 5;  // Edit cursor on the category.
       }
     }
     display.set_cursor_position(cursor);
@@ -1493,25 +1493,26 @@ void Editor::DisplayLoadSavePage() {
   const prog_char* status =
       action_ == ACTION_SAVE ? PSTR("SAVE") :
       action_ == ACTION_COMPARE ? PSTR("COMPARE") :
-      browsing ? category_names + 3 * browse_category_ :
+      browsing ? category_names + 4 * browse_category_ :
       preset_status_ == 1 ? PSTR("EDITED *") :
       preset_status_ == 2 ? PSTR("RELOADED") : PSTR("LOADED");
-  memcpy_P(row_1 + 5, status, browsing ? 3 : strlen_P(status));
+  memcpy_P(row_1 + 5 - (action_ == ACTION_SAVE), status,
+      browsing ? 4 : strlen_P(status));
   uint8_t cursor = kLcdNoCursor;
   if (action_ == ACTION_SAVE) {
-    // 012* SAVE bas ok
+    // 012* FUNK WAH / 012 SAVE BASS ok
     if (empty_patch_) {
-      row_1[3] = '*';  // Target slot is empty.
+      line_buffer_[3] = '*';  // Target slot is empty.
     }
-    memcpy_P(row_1 + 10,
-        category_names + 3 * (part.patch().extra_data_[6] & 7), 3);
+    memcpy_P(row_1 + 9,
+        category_names + 4 * (part.patch().extra_data_[6] & 7), 4);
     if (!number_hidden_ || cursor_ < kLcdWidth - 3) {
       row_1[14] = 'o';
       row_1[15] = 'k';
     }
     if (is_cursor_at_valid_position()) {
       // Name letter (top row) or category (bottom row). The number blinks.
-      cursor = cursor_ == 4 + kPatchNameSize ? kLcdWidth + 10 :
+      cursor = cursor_ == 4 + kPatchNameSize ? kLcdWidth + 9 :
           cursor_ ? cursor_ + 1 : kLcdNoCursor;
     }
   }
