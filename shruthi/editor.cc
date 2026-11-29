@@ -1469,14 +1469,15 @@ void Editor::DisplayLoadSavePage() {
     memcpy_P(row_1 + 1, patch_items + 10 * items[cursor_], 10);
     uint8_t cursor = kLcdNoCursor;
     if (items[cursor_] == PI_CATEGORY) {
-      memcpy_P(row_1 + 5,
+      memcpy_P(row_1 + kLcdWidth - 4,
           category_names + 4 * (part.patch().extra_data_[6] & 7), 4);
       if (display_mode_ == DISPLAY_MODE_EDIT) {
-        cursor = kLcdWidth + 5;  // Edit cursor on the category.
+        row_1[0] = ' ';  // Arrow blinks while editing, like SYS items.
+        cursor = kLcdWidth;
       }
     }
     display.set_cursor_position(cursor);
-    display.set_cursor_character(kLcdEditCursor);
+    display.set_cursor_character(0x7e);
     PrintLines();
     return;
   }
