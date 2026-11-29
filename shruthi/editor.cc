@@ -890,11 +890,6 @@ void Editor::PerfLabel(uint8_t id, char* out, bool long_name) {
 }
 
 /* static */
-void Editor::StartMidiBackup() {
-  Storage::SysExBulkDump();
-}
-
-/* static */
 void Editor::Confirm(ConfirmPageSettings confirm_page_settings) {
   confirm_page_settings_ = confirm_page_settings;
   confirm_return_page_ = current_page_;
@@ -974,11 +969,6 @@ void Editor::OnClick() {
 }
 
 /* static */
-uint8_t Editor::OnNoteOn(uint8_t note, uint16_t velocity) {
-  return 0;
-}
-
-/* static */
 void Editor::Refresh() {
   if (popup_until_) {
     if (popup_phase_ >= 0xfe) {
@@ -990,8 +980,7 @@ void Editor::Refresh() {
     memcpy(line_buffer_ + 4, part.patch().name, kPatchNameSize);
     memcpy_P(line_buffer_ + kLcdWidth + 1 + 4, popup_text_, 8);
     display.set_cursor_position(kLcdNoCursor);
-    display.Print(0, line_buffer_);
-    display.Print(1, line_buffer_ + kLcdWidth + 1);
+    PrintLines();
     return;
   }
   if (display_mode_ == DISPLAY_MODE_OVERVIEW) {
@@ -1372,7 +1361,7 @@ void Editor::OnPatchMenuClick() {
       {
         action_ = ACTION_MENU;  // The confirm window returns to the menu.
         ConfirmPageSettings confirm_midi_backup;
-        confirm_midi_backup.callback = &StartMidiBackup;
+        confirm_midi_backup.callback = &Storage::SysExBulkDump;
         Confirm(confirm_midi_backup);
       }
       break;
@@ -1428,7 +1417,7 @@ void Editor::OnLoadSaveIncrement(int8_t increment) {
       } else if (cursor_ >= 4 && cursor_ < 4 + kPatchNameSize) {
         uint8_t value = part.patch().name[cursor_ - 4];
         value += increment;
-        if (value >= 32 && value <= 128) {
+        if (value >= 32 && value < 128) {  // >= 0x80 reads as an erased slot.
           part.mutable_patch()->name[cursor_ - 4] = value;
         }
       }
@@ -1457,8 +1446,7 @@ void Editor::DisplayLoadSavePage() {
     row_1[0] = 0x7e;
     memcpy_P(row_1 + 1, patch_items + 10 * items[cursor_], 10);
     display.set_cursor_position(kLcdNoCursor);
-    display.Print(0, line_buffer_);
-    display.Print(1, row_1);
+    PrintLines();
     return;
   }
   uint16_t n = edited_item_number();
@@ -1497,8 +1485,7 @@ void Editor::DisplayLoadSavePage() {
   display.set_cursor_position(cursor);
   display.set_cursor_character(
       display_mode_ == DISPLAY_MODE_EDIT ? kLcdEditCursor : kLcdCursor);
-  display.Print(0, line_buffer_);
-  display.Print(1, row_1);
+  PrintLines();
 }
 
 /* static */
@@ -1683,8 +1670,7 @@ void Editor::DisplaySysPage() {
     display.set_cursor_character(0x7e);
   }
   display.set_cursor_position(cursor);
-  display.Print(0, row_0);
-  display.Print(1, row_1);
+  PrintLines();
 }
 
 /* static */
@@ -1845,8 +1831,7 @@ void Editor::DisplayEditOverviewPage() {
       }
     }
     display.set_cursor_position(kLcdNoCursor);
-    display.Print(0, row_0);
-    display.Print(1, row_1);
+    PrintLines();
     return;
   }
   memset(line_buffer_, ' ', sizeof(line_buffer_));
@@ -1918,8 +1903,7 @@ void Editor::DisplayEditOverviewPage() {
     marker = kLcdNoCursor;
   }
   display.set_cursor_position(marker);
-  display.Print(0, row_0);
-  display.Print(1, row_1);
+  PrintLines();
 }
 
 /* static */
@@ -2061,6 +2045,22 @@ const prog_uint8_t modulation_destination_map[] PROGMEM = {
   MOD_DST_FX,
 };
 
+// Matrix and operator rows: the shown row's copy of the parameter.
+/* static */
+uint8_t Editor::RowOffset(uint8_t offset) {
+  if ((offset >= PRM_OP_OP1 && offset <= PRM_OP_OPERATOR) ||
+      (offset >= PRM_MOD_SOURCE && offset <= PRM_MOD_AMOUNT)) {
+    offset += subpage_ * 3;
+  }
+  return offset;
+}
+
+/* static */
+void Editor::PrintLines() {
+  display.Print(0, line_buffer_);
+  display.Print(1, line_buffer_ + kLcdWidth + 1);
+}
+
 /* static */
 void Editor::SetParameterValue(
     uint8_t index,
@@ -2082,11 +2082,7 @@ void Editor::SetParameterValue(
     if (offset == PRM_MOD_DESTINATION) {
       value = pgm_read_byte(modulation_destination_map + value);
     }
-    if ((offset >= PRM_OP_OP1 && offset <= PRM_OP_OPERATOR) ||
-        (offset >= PRM_MOD_SOURCE && offset <= PRM_MOD_AMOUNT)) {
-      offset += subpage_ * 3;
-    }
-    part.SetParameter(index, offset, value, true);
+    part.SetParameter(index, RowOffset(offset), value, true);
     if (page_definition_[current_page_].group != GROUP_SYS) {
       preset_status_ = 1;
     }
@@ -2103,12 +2099,7 @@ uint8_t Editor::GetParameterValue(uint8_t offset) {
   } else if (current_page_ == PAGE_MOD_OPERATORS && offset == PRM_OP_ROW ) {
     value = subpage_;
   } else {
-    uint8_t actual_offset = offset;
-    if ((actual_offset >= PRM_OP_OP1 && actual_offset <= PRM_OP_OPERATOR) ||
-        (actual_offset >= PRM_MOD_SOURCE && actual_offset <= PRM_MOD_AMOUNT)) {
-      actual_offset += subpage_ * 3;
-    }
-    value = part.GetParameter(actual_offset);
+    value = part.GetParameter(RowOffset(offset));
     if (offset == PRM_MOD_DESTINATION) {
       for (uint8_t i = 0; i < MOD_DST_LAST; ++i) {
         if (pgm_read_byte(modulation_destination_map + i) == value) {
@@ -2147,8 +2138,7 @@ void Editor::BootStep() {
   }
   PrintTall(chars, kTickerWindow,
       line_buffer_ + ((kLcdWidth - kTickerWindow) >> 1));
-  display.Print(0, line_buffer_);
-  display.Print(1, line_buffer_ + kLcdWidth + 1);
+  PrintLines();
   // Scroll steps 180 ms; at boot the hammer and sickle stays 1 s.
   popup_until_ = milliseconds() +
       (step < kTickerSteps - 1 || saver_ ? 180 : 1000);
@@ -2191,8 +2181,7 @@ void Editor::DisplayConfirmPage() {
     line_buffer_[kLcdWidth] = '\0';
     memcpy_P(row_1, PSTR(" copy paste rand"), 16);  // Print stops at 16.
     row_1[5 * (cursor_ - 1) + (cursor_ == 3)] = 0x7e;
-    display.Print(0, line_buffer_);
-    display.Print(1, row_1);
+    PrintLines();
     return;
   }
   // Every yes/no screen: question on top, " yes  no" below, arrow on the choice.
@@ -2213,8 +2202,7 @@ void Editor::DisplayConfirmPage() {
   }
   memcpy_P(row_1, PSTR(" yes  no"), 8);
   row_1[cursor_ ? 0 : 5] = 0x7e;
-  display.Print(0, line_buffer_);
-  display.Print(1, row_1);
+  PrintLines();
 }
 
 }  // namespace shruthi

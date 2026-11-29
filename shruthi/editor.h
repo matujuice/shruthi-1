@@ -163,10 +163,6 @@ class Editor {
   static void OnClick();
   // Ons a long click on the encoder.
   
-  // The editor can react to a note on. This is used for step-by-step
-  // pattern programming. This function returns true when the note has been
-  // recorded in the sequence. In this case, it is not processed!
-  static uint8_t OnNoteOn(uint8_t note, uint16_t velocity);
 
 
   // Displays variants of the current page.
@@ -286,7 +282,8 @@ class Editor {
  public:
   static void SaveSystemSettings();
  private:
-  static void StartMidiBackup();
+  static void PrintLines();  // line_buffer_ rows 0 and 1.
+  static uint8_t RowOffset(uint8_t offset);
   static void PerfLabel(uint8_t id, char* out, bool long_name);
   static uint8_t perf_[4];  // Patch parameter ids of the preset-page knobs.
   

@@ -53,9 +53,7 @@ class MidiDispatcher : public midi::MidiDevice {
   // Forwarded to the controller.
   static inline void NoteOn(uint8_t channel, uint8_t note, uint8_t velocity) {
     display.set_status('\xa5');
-    if (!editor.OnNoteOn(note, velocity)) {
-      part.NoteOn(channel, note, velocity);
-    }
+    part.NoteOn(channel, note, velocity);
   }
   static inline void NoteOff(uint8_t channel, uint8_t note, uint8_t velocity) {
     part.NoteOff(channel, note);
