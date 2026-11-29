@@ -427,9 +427,9 @@ static const prog_Parameter parameters[kNumParameters] PROGMEM = {
     STR_RES_AMT, STR_RES_AMOUNT }, 
 
   // 36
-  { PRM_SEQ_MODE,
-    UNIT_UINT8,
-    SEQUENCER_MODE_STEP, SEQUENCER_MODE_SEQ,
+  { 82,  // Was sequencer mode: patch category (extra_data_[6]).
+    UNIT_SEQUENCER_MODE,
+    0, 7,
     STR_RES_MODE, STR_RES_MODE }, 
 
   // 37

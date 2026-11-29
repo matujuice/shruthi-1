@@ -101,7 +101,7 @@ PageDefinition Editor::page_definition_[] = {
 static const prog_uint8_t page_parameters[][4] PROGMEM = {
   { 0, 1, 2, 3 },  // OSC 1
   { 4, 5, 6, 7 },  // OSC 2
-  { 9, 10, 11, 0xff },  // MIXER
+  { 9, 10, 11, 36 },  // MIXER (36: category)
   { 12, 13, 14, 15 },  // FILTER
   { 16, 17, 18, 19 },  // FLT ENV
   { 20, 21, 22, 23 },  // AMP ENV
@@ -121,7 +121,7 @@ static const prog_uint8_t page_parameters[][4] PROGMEM = {
 static const prog_char page_labels[] PROGMEM =
   "shaprmrngsub"  // 0
   "shaprmrngtun"  // 1
-  "mixsubnoi   "  // 2
+  "mixsubnoicat"  // 2
   "cutresenvlfo"  // 3
   "atkdecsusrel"  // 4
   "atkdecsusrel"  // 5
@@ -154,6 +154,8 @@ static const prog_char page_titles[] PROGMEM =
   "PERFORM MODE    ";
 
 static const prog_char lfo_mode_names[] PROGMEM = "fretrghldonehlf";
+// Patch categories (offset 82, MIXER knob 4), also shown while browsing.
+static const prog_char category_names[] PROGMEM = "---basleapadkeyfx prcmsc";
 
 static const prog_char osc_names[] PROGMEM = "offsawsqrtrizswzrsztrzplzsypad fmwavtmpdigmetbowslporgmalusr8btcrupwmnoivowbelpolcelclpfemfmtfrmreselevibplk";
 
@@ -680,9 +682,6 @@ static const uint8_t kTickerSteps = kTickerLength;
 static uint8_t preset_status_;
 static uint8_t browse_name_[8];  // Name of the slot shown on PRESET.
 static uint8_t browse_category_;
-// Patch categories, 4 chars each (Patch::extra_data_[6]).
-static const prog_char category_names[] PROGMEM =
-  "----BASSLEADPADSKEYS FX PERCMISC";
 static const prog_char* popup_text_;  // 8 chars, second popup row.
 
 // Save page: the selected number is in the off phase of its blink.
@@ -1165,11 +1164,11 @@ void Editor::OnLoadSaveClick() {
 
 // PATCH menu items, 10 chars each, in PatchItem order.
 static const prog_char patch_items[] PROGMEM =
-  "load      quick savesave as   save here cat       reload    compare   "
+  "load      quick savesave as   save here reload    compare   "
   "delete    random    send patchbackup all back      ";
 
 enum PatchItem {
-  PI_LOAD, PI_QUICK_SAVE, PI_SAVE_AS, PI_SAVE_HERE, PI_CATEGORY, PI_RELOAD, PI_COMPARE,
+  PI_LOAD, PI_QUICK_SAVE, PI_SAVE_AS, PI_SAVE_HERE, PI_RELOAD, PI_COMPARE,
   PI_DELETE, PI_RANDOM, PI_SEND, PI_BACKUP, PI_BACK
 };
 
@@ -1186,7 +1185,6 @@ uint8_t Editor::PatchMenu(uint8_t* items) {
       items[n++] = PI_QUICK_SAVE;
     }
     items[n++] = PI_SAVE_AS;
-    items[n++] = PI_CATEGORY;
     if (edited) {
       items[n++] = PI_RELOAD;
       items[n++] = PI_COMPARE;
@@ -1268,7 +1266,7 @@ uint8_t Editor::ToolKnob(uint8_t k) {
 void Editor::RandomizePage() {
   for (uint8_t k = 0; k < 4; ++k) {
     uint8_t id = ToolKnob(k);
-    if (id != 0xff && id != 97) {  // Never the patch volume.
+    if (id != 0xff && id != 97 && id != 36) {  // Not volume or category.
       const Parameter& p = parameter_manager.parameter(id);
       SetParameterValue(id, p.offset, p.RandomValue());
     }
@@ -1337,17 +1335,6 @@ void Editor::OnPatchMenuClick() {
       action_ = ACTION_SAVE;
       cursor_ = 0;
       set_edited_item_number(edited_item_number());
-      break;
-    case PI_CATEGORY:
-      {
-        // Next category; stays in the menu, saved with the patch.
-        uint8_t* c = &part.mutable_patch()->extra_data_[6];
-        *c = (*c + 1) & 7;
-        preset_status_ = 1;  // EDITED *
-        action_ = ACTION_MENU;
-        PatchMenu(items);  // Edited adds items: follow the category item.
-        for (cursor_ = 0; items[cursor_] != PI_CATEGORY; ++cursor_) { }
-      }
       break;
     case PI_RELOAD:
       ReloadPatch();
@@ -1446,7 +1433,7 @@ void Editor::OnLoadSaveIncrement(int8_t increment) {
 
 /* static */
 void Editor::DisplayLoadSavePage() {
-  // 012  FUNK WAH / 012  BASS: number in the tall font (at most 6 glyphs),
+  // 012  FUNK WAH / 012  bas: number in the tall font (at most 6 glyphs),
   // name on top, then the memory, EDITED *, RELOADED, SAVE [ok] or COMPARE.
   memset(line_buffer_, ' ', sizeof(line_buffer_));
   char* row_1 = line_buffer_ + kLcdWidth + 1;
@@ -1456,19 +1443,12 @@ void Editor::DisplayLoadSavePage() {
     uint8_t items[11];
     uint8_t count = PatchMenu(items);
     memcpy_P(line_buffer_, PSTR("PATCH"), 5);
-    char* p = line_buffer_ + kLcdWidth;  // "3/10": up to 10 items.
-    *p = '\0';
-    *--p = '0' + count % 10;
-    if (count > 9) *--p = '1';
-    *--p = '/';
-    *--p = '1' + cursor_ % 10;
-    if (cursor_ > 8) *--p = '1';
+    line_buffer_[kLcdWidth - 3] = '1' + cursor_;
+    line_buffer_[kLcdWidth - 2] = '/';
+    line_buffer_[kLcdWidth - 1] = '0' + count;
+    line_buffer_[kLcdWidth] = '\0';
     row_1[0] = 0x7e;
     memcpy_P(row_1 + 1, patch_items + 10 * items[cursor_], 10);
-    if (items[cursor_] == PI_CATEGORY) {
-      memcpy_P(row_1 + 5,
-          category_names + 4 * (part.patch().extra_data_[6] & 7), 4);
-    }
     display.set_cursor_position(kLcdNoCursor);
     PrintLines();
     return;
@@ -1486,10 +1466,10 @@ void Editor::DisplayLoadSavePage() {
   const prog_char* status =
       action_ == ACTION_SAVE ? PSTR("SAVE") :
       action_ == ACTION_COMPARE ? PSTR("COMPARE") :
-      browsing ? category_names + 4 * browse_category_ :
+      browsing ? category_names + 3 * browse_category_ :
       preset_status_ == 1 ? PSTR("EDITED *") :
       preset_status_ == 2 ? PSTR("RELOADED") : PSTR("LOADED");
-  memcpy_P(row_1 + 5, status, browsing ? 4 : strlen_P(status));
+  memcpy_P(row_1 + 5, status, browsing ? 3 : strlen_P(status));
   uint8_t cursor = kLcdNoCursor;
   if (action_ == ACTION_SAVE) {
     if (empty_patch_) {
@@ -1555,6 +1535,8 @@ char Editor::PrintParameter(
     names = lfo_mode_names;
   } else if (p.unit == UNIT_FX_PROGRAM) {
     names = fx_names;
+  } else if (p.unit == UNIT_SEQUENCER_MODE) {  // Reused: patch category.
+    names = category_names;
   } else if (p.unit == UNIT_LFO_WAVEFORM && value > LFO_WAVEFORM_WAVE_16) {
     names = PSTR("smoexp");
     index -= LFO_WAVEFORM_SMOOTH;
