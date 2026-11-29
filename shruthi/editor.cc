@@ -474,11 +474,10 @@ static char GlyphGet(const uint8_t* bits) {
   return 8 + slot;
 }
 
-// Close-up: tapping the page key again on an oscillator, envelope or LFO
+// Close-up: tapping the page key again on an envelope or LFO
 // page draws its shape over the whole screen (80x16 px); the knobs still
 // edit it.
 static bool closeup_;
-static uint8_t scope_[kAudioBlockSize];  // One oscillator cycle.
 
 static const Modulation& MatrixRow() {
   return part.patch().modulation_matrix.modulation[Editor::subpage()];
@@ -498,8 +497,7 @@ static uint8_t MatrixShapePage() {
 
 // Matrix: rows from an LFO or env only (drawn flipped if amount < 0).
 static bool HasCloseup(uint8_t page) {
-  return page <= PAGE_OSC_OSC_2 ||
-      (page >= PAGE_MOD_ENV_1 && page <= PAGE_MOD_LFO_2) ||
+  return (page >= PAGE_MOD_ENV_1 && page <= PAGE_MOD_LFO_2) ||
       (page == PAGE_MOD_MATRIX && MatrixShapePage() != 0xff);
 }
 
@@ -516,13 +514,6 @@ static uint8_t CloseupLevel(uint8_t page, uint8_t x) {
   if (page == PAGE_MOD_MATRIX) {
     uint8_t level = CloseupLevel(MatrixShapePage(), x);
     return MatrixRow().amount < 0 ? ~level : level;
-  }
-  if (page <= PAGE_OSC_OSC_2) {  // 2 px per sample, odd columns in between.
-    uint8_t i = x >> 1;
-    if (!(x & 1)) {
-      return scope_[i];
-    }
-    return (scope_[i] + scope_[i + 1 == kAudioBlockSize ? 0 : i + 1]) >> 1;
   }
   if (page <= PAGE_MOD_ENV_2) {
     const EnvelopeSettings& e = part.patch().env[page - PAGE_MOD_ENV_1];
@@ -571,21 +562,6 @@ static uint8_t CloseupLevel(uint8_t page, uint8_t x) {
 // Filled shape, cells from the bottom; full cells use the ROM block 0xff. If
 // more than 8 glyphs are needed, each cell gets one height (7 glyphs at most).
 void Editor::DrawCloseup(uint8_t page, char* row_0) {
-  if (page <= PAGE_OSC_OSC_2) {
-    // Live capture: the patch's oscillator code renders one cycle in one
-    // audio block, from phase 0 (PWM and other modulations not applied).
-    const OscillatorSettings& s = part.patch().osc[page];
-    Oscillator osc;
-    memset(&osc, 0, sizeof(osc));
-    osc.set_parameter(s.parameter);
-    osc.set_secondary_parameter(s.range + 24);
-    osc.set_pluck_line(Oscillator::pluck_lines_[page]);  // Shows the live string.
-    uint24_t increment;
-    increment.integral = 65536 / kAudioBlockSize;
-    increment.fractional = 102;  // 2^24 / 40 = 1638.4 x 256.
-    osc.Render(s.shape, 60, increment, Voice::no_sync_,
-        Voice::dummy_sync_state_, scope_);
-  }
   glyph_previous_ = glyph_used_;
   for (uint8_t coarse = 0; coarse < 2; ++coarse) {
     bool overflow = false;
@@ -956,7 +932,7 @@ void Editor::OnSwitch(const Event& event) {
     ToggleLoadSaveAction();
   } else if (!closeup_ && HasCloseup(current_page_) &&
       page_definition_[current_page_].group == id + GROUP_SYN) {
-    closeup_ = true;  // Osc/envelope/LFO: the next tap shows the shape.
+    closeup_ = true;  // Envelope/LFO: the next tap shows the shape.
     title_flash_ = true;
   } else {
     JumpToPageGroup(id + GROUP_SYN);
