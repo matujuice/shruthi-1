@@ -100,7 +100,8 @@ class Ui {
   static void ScanPotentiometers();
 
   static uint8_t switch_state_[SWITCH_LAST];
-  static uint32_t switch_delay_[SWITCH_LAST];
+  // 16-bit ms stamps: every timeout is <= 1 s, so wrap after 65 s is harmless.
+  static uint16_t switch_delay_[SWITCH_LAST];
   static bool inhibit_encoder_release_;
   static uint8_t sub_clock_;
   static uint8_t sub_clock_2_;
@@ -116,7 +117,7 @@ class Ui {
   static int8_t adc_thresholds_[4];
 
   static uint32_t idle_time_;
-  static uint32_t encoder_time_;  // Last encoder or switch event.
+  static uint16_t encoder_time_;  // Last encoder or switch event.
   static bool freeze_display_;
   
   static EventQueue<> queue_;

@@ -34,6 +34,13 @@ using namespace avrlib;
 
 namespace shruthi {
 
+/* static */
+uint8_t Lfo::Exp(uint16_t phase) {
+  uint8_t p = ~(phase >> 8);
+  p = U8U8MulShift8(p, p);
+  return U8U8MulShift8(p, p);
+}
+
 /* extern */
 Part part;
 

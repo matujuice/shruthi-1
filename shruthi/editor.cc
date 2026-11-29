@@ -1524,23 +1524,31 @@ char Editor::PrintParameter(
   if (is_signed && static_cast<int8_t>(value) > 0) {
     *t++ = '+';
   }
+  // 3-letter name lists: pick the list, then one copy.
+  const prog_char* names = NULL;
+  uint8_t index = value;
   if (p.unit == UNIT_WAVEFORM) {
-    memcpy_P(t, osc_names + 3 * value, 3);
-  } else if (p.unit == UNIT_OPERATOR && value == OP_CC_MIX) {
-    strcpy_P(t, PSTR("ccmix"));  // No resource string: resources.cc stays as is.
+    names = osc_names;
   } else if (p.unit == UNIT_LFO_RETRIGGER_MODE) {
-    memcpy_P(t, lfo_mode_names + 3 * value, 3);
+    names = lfo_mode_names;
   } else if (p.unit == UNIT_FX_PROGRAM) {
-    memcpy_P(t, fx_names + 3 * value, 3);
+    names = fx_names;
   } else if (p.unit == UNIT_LFO_WAVEFORM && value > LFO_WAVEFORM_WAVE_16) {
-    memcpy_P(t, PSTR("smoexp") + 3 * (value - LFO_WAVEFORM_SMOOTH), 3);
+    names = PSTR("smoexp");
+    index -= LFO_WAVEFORM_SMOOTH;
   } else if (p.unit == UNIT_MODULATION_DESTINATION) {
     // Display order (modulation_destination_map); resources.cc stays as is.
-    memcpy_P(t, PSTR("pw1pw2pt1pt2o12finmixnoisubcutresfenflfvcadrvfm pvktr1a1 d1 s1 "
-                     "r1 tr2a2 d2 s2 r2 attlf1lf2fx ") + 3 * value, 3);
+    names = PSTR("pw1pw2pt1pt2o12finmixnoisubcutresfenflfvcadrvfm pvktr1a1 d1 s1 "
+                 "r1 tr2a2 d2 s2 r2 attlf1lf2fx ");
   } else if (p.unit == UNIT_MODULATION_SOURCE &&
       value >= MOD_SRC_CC_A && value <= MOD_SRC_CC_B) {
-    memcpy_P(t, PSTR("c16c17") + 3 * (value - MOD_SRC_CC_A), 3);
+    names = PSTR("c16c17");
+    index -= MOD_SRC_CC_A;
+  }
+  if (names) {
+    memcpy_P(t, names + 3 * index, 3);
+  } else if (p.unit == UNIT_OPERATOR && value == OP_CC_MIX) {
+    strcpy_P(t, PSTR("ccmix"));  // No resource string: resources.cc stays as is.
   } else if (p.unit == UNIT_LFO_RATE) {  // LFO multiplier: x1..x2k.
     *t++ = 'x';  // x128/x256/x512 spill into the meter column.
     if (value >= 10) {

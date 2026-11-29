@@ -3619,20 +3619,5 @@ const prog_uint8_t* const waveform_table[] = {
   wav_res_version,
 };
 
-const prog_uint8_t chr_res_special_characters[] PROGMEM = {
-       2,      3,      3,      2,      2,     14,     30,     12,
-       0,      0,      0,      4,      4,     14,     17,     31,
-       4,     14,     21,      4,      4,      4,      4,      0,
-       0,      4,      4,      4,      4,     21,     14,      4,
-       0,      0,      0,      8,     21,      2,      0,      0,
-       8,     20,      9,     21,      3,      5,     17,     14,
-      14,     17,     27,     29,     21,     23,     17,      0,
-};
-
-
-const prog_uint8_t* const character_table[] = {
-  chr_res_special_characters,
-};
-
 
 }  // namespace shruthi

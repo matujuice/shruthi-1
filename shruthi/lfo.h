@@ -117,11 +117,7 @@ class Lfo {
   }
 
   // 1 - t, to the 4th power: close to e^(-5.5 t).
-  static inline uint8_t Exp(uint16_t phase) {
-    uint8_t p = ~(phase >> 8);
-    p = U8U8MulShift8(p, p);
-    return U8U8MulShift8(p, p);
-  }
+  static uint8_t Exp(uint16_t phase);  // In part.cc: shared with the editor.
 
   void Reset() {
     ResetPhase();

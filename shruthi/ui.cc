@@ -33,7 +33,7 @@ using namespace avrlib;
 /* static */
 bool Ui::inhibit_encoder_release_;
 uint8_t Ui::switch_state_[SWITCH_LAST];
-uint32_t Ui::switch_delay_[SWITCH_LAST];
+uint16_t Ui::switch_delay_[SWITCH_LAST];
 uint8_t Ui::sub_clock_;
 uint8_t Ui::sub_clock_2_;
 uint8_t Ui::progress_bar_;
@@ -46,7 +46,7 @@ uint8_t Ui::adc_warm_up_cycles_;
 uint8_t Ui::adc_hot_address_;
 uint8_t Ui::adc_resume_scan_to_;
 uint32_t Ui::idle_time_;
-uint32_t Ui::encoder_time_;
+uint16_t Ui::encoder_time_;
 bool Ui::freeze_display_;
 Adc Ui::adc_;
 EventQueue<> Ui::queue_;
@@ -156,6 +156,7 @@ void Ui::DebounceSwitches() {
   
   uint8_t data = io_.Receive();
   uint8_t mask = 0x20;
+  uint16_t now = milliseconds();
   for (uint8_t i = 0; i <= SWITCH_ENCODER; ++i) {
     if (i == SWITCH_ENCODER) {
       switch_state_[i] = encoder_.ReadSwitch();
@@ -178,13 +179,13 @@ void Ui::DebounceSwitches() {
       } else if (i == SWITCH_MODE) {
         queue_.AddEvent(CONTROL_SWITCH, i, 0);
       } else {
-        switch_delay_[i] = milliseconds() | 1;
+        switch_delay_[i] = now | 1;
       }
       if (i == SWITCH_MODE) {
-        switch_delay_[i] = milliseconds() | 1;  // Hold timer for perform mode.
+        switch_delay_[i] = now | 1;  // Hold timer for perform mode.
       }
     } else if (switch_state_[i] == 0x7f && i != SWITCH_MODE) {
-      if (switch_delay_[i] && milliseconds() - switch_delay_[i] <= 300) {
+      if (switch_delay_[i] && uint16_t(now - switch_delay_[i]) <= 300) {
         queue_.AddEvent(CONTROL_SWITCH, i, 0);
       }
       switch_delay_[i] = 0;
@@ -193,11 +194,10 @@ void Ui::DebounceSwitches() {
   
   // Handle encoder
   if (switch_state_[SWITCH_ENCODER] == 0x80) {
-    switch_delay_[SWITCH_ENCODER] = milliseconds() + 1000;
+    switch_delay_[SWITCH_ENCODER] = now + 1000;
     inhibit_encoder_release_ = false;
   } else if (switch_state_[SWITCH_ENCODER] == 0x00) {
-    uint32_t now = milliseconds();
-    int32_t delta = now - switch_delay_[SWITCH_ENCODER];
+    int16_t delta = now - switch_delay_[SWITCH_ENCODER];
     if (!inhibit_encoder_release_ && delta > 0) {
       // Hold: 7 with FUNC (quick save), 6 alone (page tools).
       queue_.AddEvent(CONTROL_SWITCH, SWITCH_ENCODER,
@@ -251,13 +251,14 @@ void Ui::DoEvents() {
   bool refresh_display = false;
 
   uint8_t previous_page = editor.current_page();
+  uint16_t now = milliseconds();
   editor.set_func(switch_state_[SWITCH_SHIFT] == 0x00);
 
   while (queue_.available()) {
     Event e = queue_.PullEvent();
     queue_.Touch();
     if (e.control_type != CONTROL_POT) {
-      encoder_time_ = milliseconds();
+      encoder_time_ = now;
     }
     switch (e.control_type) {
       case CONTROL_ENCODER:
@@ -291,7 +292,7 @@ void Ui::DoEvents() {
   // Perform mode: hold SYS (S5) for 1 s to leave.
   if (editor.current_page() == PAGE_PERFORM &&
       switch_state_[SWITCH_MODE] == 0x00 && switch_delay_[SWITCH_MODE] &&
-      milliseconds() - switch_delay_[SWITCH_MODE] > 1000) {
+      uint16_t(now - switch_delay_[SWITCH_MODE]) > 1000) {
     switch_delay_[SWITCH_MODE] = 0;
     editor.ExitPerform();
     refresh_display = true;
@@ -319,7 +320,7 @@ void Ui::DoEvents() {
   
   // Patch loads and MIDI redraws wait for the encoder only: a knob being
   // turned (or a noisy pot) must not hold them back.
-  if (milliseconds() - encoder_time_ > 80 &&
+  if (uint16_t(now - encoder_time_) > 80 &&
       (editor.FinishLoadingPatch() || part.dirty())) {
     queue_.Touch();
     refresh_display = true;
@@ -333,7 +334,7 @@ void Ui::DoEvents() {
   bool numbers = false;
   for (uint8_t i = 0; i < SWITCH_MODE; ++i) {
     numbers |= switch_state_[i] == 0x00 && switch_delay_[i] &&
-        milliseconds() - switch_delay_[i] > 300;
+        uint16_t(now - switch_delay_[i]) > 300;
   }
   if (numbers != editor.show_numbers()) {
     editor.set_show_numbers(numbers);

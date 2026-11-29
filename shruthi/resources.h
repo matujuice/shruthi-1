@@ -43,7 +43,6 @@ extern const prog_uint16_t* const lookup_table_table[];
 
 extern const prog_uint8_t* const waveform_table[];
 
-extern const prog_uint8_t* const character_table[];
 
 extern const prog_uint16_t lut_res_lfo_increments[] PROGMEM;
 extern const prog_uint16_t lut_res_env_portamento_increments[] PROGMEM;
@@ -74,7 +73,6 @@ extern const prog_uint8_t wav_res_env_expo[] PROGMEM;
 extern const prog_uint8_t wav_res_waves[] PROGMEM;
 extern const prog_uint8_t wav_res_wavetables[] PROGMEM;
 extern const prog_uint8_t wav_res_version[] PROGMEM;
-extern const prog_uint8_t chr_res_special_characters[] PROGMEM;
 #define STR_RES_SHAPE 0  // shape
 #define STR_RES_PARAMETER 1  // parameter
 #define STR_RES_RESONANCE 2  // resonance
