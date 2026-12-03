@@ -2185,9 +2185,8 @@ void Editor::BootStep() {
   PrintLines();
   // One LED steps left to right (LED_1..LED_WRITE), seamless across loops.
   ticker_led_ = ticker_led_ ? (ticker_led_ << 1) | (ticker_led_ >> 7) : 1;
-  // Scroll steps 180 ms; the hammer and sickle stays 1 s at boot, 3 s in the saver.
-  popup_until_ = milliseconds() +
-      (step < kTickerSteps - 1 ? 180 : saver_ ? 3000 : 1000);
+  // Scroll steps 180 ms; the hammer and sickle stays 1 s (boot and saver).
+  popup_until_ = milliseconds() + (step < kTickerSteps - 1 ? 180 : 1000);
 }
 
 /* static */
