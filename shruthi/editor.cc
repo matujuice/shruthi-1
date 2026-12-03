@@ -760,6 +760,7 @@ bool Editor::empty_patch_;
 uint16_t Editor::deferred_load_;
 uint32_t Editor::popup_until_;
 uint8_t Editor::popup_phase_;
+uint8_t Editor::ticker_led_;
 uint8_t Editor::perf_[4];
 bool Editor::sys_open_;
 uint32_t Editor::sys_save_at_;
@@ -2182,9 +2183,11 @@ void Editor::BootStep() {
   PrintTall(chars, kTickerWindow,
       line_buffer_ + ((kLcdWidth - kTickerWindow) >> 1));
   PrintLines();
-  // Scroll steps 180 ms; at boot the hammer and sickle stays 1 s.
+  // One LED steps left to right (LED_1..LED_WRITE), seamless across loops.
+  ticker_led_ = ticker_led_ ? (ticker_led_ << 1) | (ticker_led_ >> 7) : 1;
+  // Scroll steps 180 ms; the hammer and sickle stays 1 s at boot, 3 s in the saver.
   popup_until_ = milliseconds() +
-      (step < kTickerSteps - 1 || saver_ ? 180 : 1000);
+      (step < kTickerSteps - 1 ? 180 : saver_ ? 3000 : 1000);
 }
 
 /* static */

@@ -180,7 +180,8 @@ class Editor {
   static inline ParameterPage current_page() { return current_page_; }
   static inline uint8_t current_mode() { return editor_mode_; }
   static inline uint8_t leds_pattern() {
-    return page_definition_[current_page_].leds_pattern;
+    return popup_until_ && popup_phase_ == 0xfe ? ticker_led_ :
+        page_definition_[current_page_].leds_pattern;
   }
   static inline uint8_t cursor() { return cursor_; }
   static inline bool show_numbers() { return show_numbers_; }
@@ -328,6 +329,7 @@ class Editor {
   
   static uint16_t deferred_load_;
   static uint32_t popup_until_;  // 0 = no popup.
+  static uint8_t ticker_led_;  // Boot/saver chaser: one LED, left to right.
   static uint8_t popup_phase_;  // 1 = to draw, 3 = shown, 0xfe+ = boot.
 
   DISALLOW_COPY_AND_ASSIGN(Editor);
