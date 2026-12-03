@@ -2172,12 +2172,19 @@ void Editor::DisplaySplashScreen() {
 
 /* static */
 uint8_t Editor::ticker_pulse() {
-  // Hammer and sickle hold: all LEDs fade in and out once, smoothly.
-  uint16_t t = popup_until_ - milliseconds();  // 1000 down to 0.
-  if (t > 1000) {
-    t = 0;
+  uint8_t x;
+  if (saver_) {
+    // Saver: all LEDs breathe slowly, about every 4 s.
+    uint16_t t = milliseconds() & 4095;
+    x = (t & 2048 ? 4095 - t : t) >> 3;  // 0..255..0
+  } else {
+    // Boot hammer and sickle hold: all LEDs fade in and out once.
+    uint16_t t = popup_until_ - milliseconds();  // 1000 down to 0.
+    if (t > 1000) {
+      t = 0;
+    }
+    x = (t > 500 ? 1000 - t : t) >> 1;  // 0..250..0
   }
-  uint8_t x = (t > 500 ? 1000 - t : t) >> 1;  // 0..250..0
   return U8U8MulShift8(x, x);  // Squared: a softer fade to the eye.
 }
 
@@ -2196,10 +2203,12 @@ void Editor::BootStep() {
   PrintLines();
   // The wave head steps right to left with the text (LED_WRITE is the
   // rightmost); all lit on the hammer and sickle, then again from the right.
-  ticker_head_ = step == 0 ? 7 : step == kTickerSteps - 1 ? 8 :
+  ticker_head_ = saver_ || step == kTickerSteps - 1 ? 8 : step == 0 ? 7 :
       (ticker_head_ - 1) & 7;
-  // Scroll steps 180 ms; the hammer and sickle stays 1 s (boot and saver).
-  popup_until_ = milliseconds() + (step < kTickerSteps - 1 ? 180 : 1000);
+  // Scroll steps 180 ms at boot, 400 ms in the saver; the hammer and sickle
+  // stays 1 s.
+  popup_until_ = milliseconds() +
+      (step == kTickerSteps - 1 ? 1000 : saver_ ? 400 : 180);
 }
 
 /* static */
