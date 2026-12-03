@@ -2171,6 +2171,17 @@ void Editor::DisplaySplashScreen() {
 }
 
 /* static */
+uint8_t Editor::ticker_pulse() {
+  // Hammer and sickle hold: all LEDs fade in and out once, smoothly.
+  uint16_t t = popup_until_ - milliseconds();  // 1000 down to 0.
+  if (t > 1000) {
+    t = 0;
+  }
+  uint8_t x = (t > 500 ? 1000 - t : t) >> 1;  // 0..250..0
+  return U8U8MulShift8(x, x);  // Squared: a softer fade to the eye.
+}
+
+/* static */
 void Editor::BootStep() {
   uint8_t step = boot_step_;
   memset(line_buffer_, ' ', sizeof(line_buffer_));

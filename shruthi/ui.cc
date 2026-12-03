@@ -230,7 +230,7 @@ void Ui::RefreshLeds() {
   if (head != 0xff) {
     // Boot/saver wave: a bright head, a fading tail on its right (PWM).
     static const uint8_t wave[] = { 255, 96, 32, 8 };
-    led_pattern = head == 8 ? 0xff : 0;
+    led_pattern = head == 8 && editor.ticker_pulse() > led_pwm_counter_ ? 0xff : 0;
     for (uint8_t d = 0; d < 4 && head < 8; ++d) {
       if (wave[d] > led_pwm_counter_) {
         led_pattern |= 1 << ((head + d) & 7);

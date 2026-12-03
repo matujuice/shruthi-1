@@ -182,7 +182,8 @@ class Editor {
   static inline uint8_t leds_pattern() {
     return page_definition_[current_page_].leds_pattern;
   }
-  // Boot/saver LED wave: head LED 0-7, 8 = all lit, 0xff = no ticker.
+  static uint8_t ticker_pulse();  // All-LED brightness on the hold.
+  // Boot/saver LED wave: head LED 0-7, 8 = all pulse, 0xff = no ticker.
   static inline uint8_t ticker_head() {
     return popup_until_ && popup_phase_ == 0xfe ? ticker_head_ : 0xff;
   }
