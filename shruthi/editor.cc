@@ -2183,8 +2183,9 @@ void Editor::BootStep() {
   PrintTall(chars, kTickerWindow,
       line_buffer_ + ((kLcdWidth - kTickerWindow) >> 1));
   PrintLines();
-  // One LED steps left to right (LED_1..LED_WRITE), seamless across loops.
-  ticker_led_ = ticker_led_ ? (ticker_led_ << 1) | (ticker_led_ >> 7) : 1;
+  // One LED steps right to left with the text (LED_WRITE is the rightmost),
+  // seamless across loops.
+  ticker_led_ = ticker_led_ ? (ticker_led_ >> 1) | (ticker_led_ << 7) : 0x80;
   // Scroll steps 180 ms; the hammer and sickle stays 1 s (boot and saver).
   popup_until_ = milliseconds() + (step < kTickerSteps - 1 ? 180 : 1000);
 }
