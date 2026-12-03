@@ -62,11 +62,10 @@ class Ui {
       queue_.AddEvent(CONTROL_ENCODER, 0, increment);
     }
     sub_clock_ = (sub_clock_ + 1) & 7;
+    WriteShiftRegister();  // 2 kHz: 32 PWM levels at 62.5 Hz.
     if (sub_clock_ & 1) {
       TickSystemClock();
       display.BlinkCursor();
-    } else {
-      WriteShiftRegister();
     }
     if (sub_clock_ == 1) {
       ScanPotentiometers();
@@ -108,6 +107,7 @@ class Ui {
   static uint8_t progress_bar_;
   static uint8_t led_pwm_counter_;
   static uint8_t led_pattern_;
+  static volatile uint8_t led_pulse_;  // Ticker brightness, PWM'd in the ISR.
   static uint8_t pots_multiplexer_address_;
   
   static uint8_t adc_hot_address_;

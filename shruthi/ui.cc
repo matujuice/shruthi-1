@@ -39,6 +39,7 @@ uint8_t Ui::sub_clock_2_;
 uint8_t Ui::progress_bar_;
 uint8_t Ui::led_pattern_;
 uint8_t Ui::led_pwm_counter_;
+volatile uint8_t Ui::led_pulse_;
 uint8_t Ui::pots_multiplexer_address_;
 int16_t Ui::adc_values_[4];
 int8_t Ui::adc_thresholds_[4];
@@ -141,13 +142,12 @@ void Ui::ScanPotentiometers() {
 
 /* static */
 void Ui::WriteShiftRegister() {
-  // 17, not 16: the threshold drifts 1 step per cycle, so over 256 writes the
-  // PWM averages all 256 levels instead of 16 (smooth fades).
-  led_pwm_counter_ += 17;
+  led_pwm_counter_ += 8;
   io_.Begin();
   io_.Send(part.pvk_routing_byte());
 
-  io_.Send(led_pattern_);
+  // PWM compared here, in step with each write: no main-loop jitter.
+  io_.Send(led_pulse_ > led_pwm_counter_ ? 0xff : led_pattern_);
   io_.End();
 }
 
@@ -224,12 +224,15 @@ void Ui::RefreshLeds() {
   // The progress bar overrides the default pattern.
   if (progress_bar_) {
     led_pattern_ = progress_bar_;
+    led_pulse_ = 0;
     return;
   }
 
   uint8_t led_pattern = editor.leds_pattern();
+  uint8_t pulse = 0;
   if (editor.ticker_shown()) {
-    led_pattern = editor.ticker_pulse() > led_pwm_counter_ ? 0xff : 0;  // PWM.
+    pulse = editor.ticker_pulse();
+    led_pattern = 0;
   } else if (editor.current_page() == PAGE_MOD_MATRIX) {
     uint8_t current_modulation_source_value = part.modulation_source(0,
         part.patch().modulation_matrix.modulation[
@@ -248,6 +251,7 @@ void Ui::RefreshLeds() {
     led_pattern |= LED_WRITE_MASK;  // FUNC held.
   }
   led_pattern_ = led_pattern;
+  led_pulse_ = pulse;
 }
 
 /* static */
