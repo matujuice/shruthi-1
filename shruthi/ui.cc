@@ -141,7 +141,9 @@ void Ui::ScanPotentiometers() {
 
 /* static */
 void Ui::WriteShiftRegister() {
-  led_pwm_counter_ += 16;
+  // 17, not 16: the threshold drifts 1 step per cycle, so over 256 writes the
+  // PWM averages all 256 levels instead of 16 (smooth fades).
+  led_pwm_counter_ += 17;
   io_.Begin();
   io_.Send(part.pvk_routing_byte());
 

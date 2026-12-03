@@ -2175,8 +2175,8 @@ uint8_t Editor::ticker_pulse() {
   uint32_t now = milliseconds();
   uint16_t t = (saver_ ? now >> 1 : now) & 2047;
   uint8_t x = (t & 1024 ? 2047 - t : t) >> 2;  // 0..255..0
-  // Squared for a softer fade; floor of 1 (1/16 PWM) so the LEDs never go off.
-  return 1 + U8U8MulShift8(U8U8MulShift8(x, x), 254);
+  // Squared for a softer fade; floor ~1/16 (18: no flicker gaps) so LEDs never go off.
+  return 18 + U8U8MulShift8(U8U8MulShift8(x, x), 237);
 }
 
 /* static */
