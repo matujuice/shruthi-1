@@ -226,7 +226,17 @@ void Ui::RefreshLeds() {
   }
 
   uint8_t led_pattern = editor.leds_pattern();
-  if (editor.current_page() == PAGE_MOD_MATRIX) {
+  uint8_t head = editor.ticker_head();
+  if (head != 0xff) {
+    // Boot/saver wave: a bright head, a fading tail on its right (PWM).
+    static const uint8_t wave[] = { 255, 96, 32, 8 };
+    led_pattern = head == 8 ? 0xff : 0;
+    for (uint8_t d = 0; d < 4 && head < 8; ++d) {
+      if (wave[d] > led_pwm_counter_) {
+        led_pattern |= 1 << ((head + d) & 7);
+      }
+    }
+  } else if (editor.current_page() == PAGE_MOD_MATRIX) {
     uint8_t current_modulation_source_value = part.modulation_source(0,
         part.patch().modulation_matrix.modulation[
             editor.subpage()].source);

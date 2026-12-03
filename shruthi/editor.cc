@@ -760,7 +760,7 @@ bool Editor::empty_patch_;
 uint16_t Editor::deferred_load_;
 uint32_t Editor::popup_until_;
 uint8_t Editor::popup_phase_;
-uint8_t Editor::ticker_led_;
+uint8_t Editor::ticker_head_;
 uint8_t Editor::perf_[4];
 bool Editor::sys_open_;
 uint32_t Editor::sys_save_at_;
@@ -2183,10 +2183,10 @@ void Editor::BootStep() {
   PrintTall(chars, kTickerWindow,
       line_buffer_ + ((kLcdWidth - kTickerWindow) >> 1));
   PrintLines();
-  // One LED steps right to left with the text (LED_WRITE is the rightmost);
-  // all lit on the hammer and sickle, then it starts again from the right.
-  ticker_led_ = step == 0 ? 0x80 : step == kTickerSteps - 1 ? 0xff :
-      ticker_led_ >> 1 | ticker_led_ << 7;
+  // The wave head steps right to left with the text (LED_WRITE is the
+  // rightmost); all lit on the hammer and sickle, then again from the right.
+  ticker_head_ = step == 0 ? 7 : step == kTickerSteps - 1 ? 8 :
+      (ticker_head_ - 1) & 7;
   // Scroll steps 180 ms; the hammer and sickle stays 1 s (boot and saver).
   popup_until_ = milliseconds() + (step < kTickerSteps - 1 ? 180 : 1000);
 }
