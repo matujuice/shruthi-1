@@ -182,10 +182,10 @@ class Editor {
   static inline uint8_t leds_pattern() {
     return page_definition_[current_page_].leds_pattern;
   }
-  static uint8_t ticker_pulse();  // All-LED brightness on the hold.
-  // Boot/saver LED wave: head LED 0-7, 8 = all pulse (hold, saver), 0xff = no ticker.
-  static inline uint8_t ticker_head() {
-    return popup_until_ && popup_phase_ == 0xfe ? ticker_head_ : 0xff;
+  // Boot/saver ticker: all LEDs breathe at this brightness.
+  static uint8_t ticker_pulse();
+  static inline bool ticker_shown() {
+    return popup_until_ && popup_phase_ == 0xfe;
   }
   static inline uint8_t cursor() { return cursor_; }
   static inline bool show_numbers() { return show_numbers_; }
@@ -333,7 +333,6 @@ class Editor {
   
   static uint16_t deferred_load_;
   static uint32_t popup_until_;  // 0 = no popup.
-  static uint8_t ticker_head_;
   static uint8_t popup_phase_;  // 1 = to draw, 3 = shown, 0xfe+ = boot.
 
   DISALLOW_COPY_AND_ASSIGN(Editor);
