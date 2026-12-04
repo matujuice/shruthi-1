@@ -108,6 +108,12 @@ class Part {
     dirty_ = false;
     return value;
   }
+
+  static inline bool note_seen() {
+    bool value = note_seen_;
+    note_seen_ = false;
+    return value;
+  }
   
   static inline uint8_t pvk_routing_byte() {
     uint8_t byte = 0;
@@ -152,6 +158,7 @@ class Part {
   static Patch patch_;
   static SystemSettings system_settings_;
   static bool dirty_;
+  static volatile bool note_seen_;
   
   static uint8_t nrpn_parameter_number_;
   static uint8_t nrpn_parameter_number_msb_;

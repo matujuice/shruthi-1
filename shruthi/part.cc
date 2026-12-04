@@ -48,6 +48,7 @@ Part part;
 Patch Part::patch_;
 SystemSettings Part::system_settings_;
 bool Part::dirty_;
+volatile bool Part::note_seen_;
 
 Voice Part::voice_;
 NoteStack Part::pressed_keys_;
@@ -197,6 +198,7 @@ void Part::NoteOn(uint8_t channel, uint8_t note, uint8_t velocity) {
     NoteOff(channel, note);
     return;
   }
+  note_seen_ = true;  // Wakes the screen saver.
   
   if (release_latched_keys_on_next_note_on_) {
     bool still_latched = ignore_note_off_messages_;
