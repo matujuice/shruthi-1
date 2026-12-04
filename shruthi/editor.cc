@@ -2197,7 +2197,7 @@ void Editor::ticker_levels(volatile uint8_t* levels) {
   last_tick = tick;
   bool launch = boot_step_ == kTickerSteps - 1;
   int32_t left = popup_until_ - now;
-  uint16_t elapsed = (launch ? 1000 : ticker_shift_ * 36 + 36) -
+  uint16_t elapsed = (launch ? 1000 : ticker_shift_ * 80 + 80) -
       (left < 0 ? 0 : left);  // Into the step.
   uint16_t t = now & 4095;
   uint8_t u = (t & 2048 ? 4095 - t : t) >> 3;  // 0..255..0 every 4 s.
@@ -2208,9 +2208,9 @@ void Editor::ticker_levels(volatile uint8_t* levels) {
   if (decay && !(tick & 3)) {
     flicker = 216 + Random::GetByte() % 40;  // New level every 64 ms.
   }
-  // Countdown: 8 LEDs worth of light (2048) down to 0 over 21 x 180 ms.
+  // Countdown: 8 LEDs worth of light (2048) down to 0 over 21 x 400 ms.
   int16_t remaining = 2048 -
-      (static_cast<uint16_t>(boot_step_ * 180 + elapsed) * 17U >> 5);
+      (static_cast<uint16_t>(boot_step_ * 400U + elapsed) >> 2);
   for (uint8_t i = 0; i < 8; ++i) {
     int16_t b;
     if (saver_) {
@@ -2268,10 +2268,10 @@ void Editor::BootStep() {
   }
   glyph_used_ = 0xff;
   PrintLines();
-  // A scroll step is 5 pixels: 180 ms at boot, 400 ms in the saver. The
+  // 80 ms per pixel: a frame reloads up to 8 glyphs (9 bytes, 9 ms each). The
   // hammer and sickle stays 1 s once landed.
   popup_until_ = milliseconds() +
-      (boot_step_ == kTickerSteps - 1 && !shift ? 1000 : saver_ ? 80 : 36);
+      (boot_step_ == kTickerSteps - 1 && !shift ? 1000 : 80);
 }
 
 /* static */
