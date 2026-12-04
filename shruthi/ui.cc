@@ -375,6 +375,8 @@ void Ui::DoEvents() {
         (part.system_settings().display_delay & 0x10);
     if (show_screen_saver) {
       idle_time_ = 100000;
+      // Notes add supply noise that an unlocked pot reads as a turn.
+      LockPotentiometers();
       editor.ScreenSaver();
     }
     if (part.dirty()) {

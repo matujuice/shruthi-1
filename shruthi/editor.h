@@ -182,7 +182,6 @@ class Editor {
   static inline uint8_t leds_pattern() {
     return page_definition_[current_page_].leds_pattern;
   }
-  // Boot/saver ticker: all LEDs breathe at this brightness.
   // Boot/saver ticker: brightness of the 8 LEDs, 0 = leftmost.
   static void ticker_levels(volatile uint8_t* levels);
   static inline bool ticker_shown() {
