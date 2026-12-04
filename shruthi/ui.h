@@ -107,7 +107,9 @@ class Ui {
   static uint8_t progress_bar_;
   static uint8_t led_pwm_counter_;
   static uint8_t led_pattern_;
-  static volatile uint8_t led_pulse_;  // Ticker brightness, PWM'd in the ISR.
+  // Brightness of the LEDs in led_pulse_mask_, PWM'd in the ISR.
+  static volatile uint8_t led_pulse_;
+  static volatile uint8_t led_pulse_mask_;
   static uint8_t pots_multiplexer_address_;
   
   static uint8_t adc_hot_address_;

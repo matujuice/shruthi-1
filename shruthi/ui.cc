@@ -40,6 +40,7 @@ uint8_t Ui::progress_bar_;
 uint8_t Ui::led_pattern_;
 uint8_t Ui::led_pwm_counter_;
 volatile uint8_t Ui::led_pulse_;
+volatile uint8_t Ui::led_pulse_mask_;
 uint8_t Ui::pots_multiplexer_address_;
 int16_t Ui::adc_values_[4];
 int8_t Ui::adc_thresholds_[4];
@@ -147,7 +148,8 @@ void Ui::WriteShiftRegister() {
   io_.Send(part.pvk_routing_byte());
 
   // PWM compared here, in step with each write: no main-loop jitter.
-  io_.Send(led_pulse_ > led_pwm_counter_ ? 0xff : led_pattern_);
+  io_.Send(led_pulse_ > led_pwm_counter_ ?
+      led_pattern_ | led_pulse_mask_ : led_pattern_);
   io_.End();
 }
 
@@ -230,27 +232,41 @@ void Ui::RefreshLeds() {
 
   uint8_t led_pattern = editor.leds_pattern();
   uint8_t pulse = 0;
+  uint8_t pulse_mask = 0xff;
+  uint8_t page = editor.current_page();
   if (editor.ticker_shown()) {
     pulse = editor.ticker_pulse();
     led_pattern = 0;
-  } else if (editor.current_page() == PAGE_MOD_MATRIX) {
-    uint8_t current_modulation_source_value = part.modulation_source(0,
-        part.patch().modulation_matrix.modulation[
-            editor.subpage()].source);
-    if (current_modulation_source_value > led_pwm_counter_) {
-      led_pattern |= LED_6_MASK;
+  } else if (page == PAGE_MOD_MATRIX || page == PAGE_MOD_OPERATORS) {
+    // Bar on the red LEDs (no page lights): LED 1 = lowest, LED 6 = highest.
+    // Matrix: the selected row's source x amount (flipped if negative), as in
+    // its shape close-up. Operators: the selected operator's output.
+    uint8_t value;
+    if (page == PAGE_MOD_MATRIX) {
+      const Modulation& m = part.patch().modulation_matrix.modulation[
+          editor.subpage()];
+      value = part.modulation_source(0, m.source);
+      uint8_t amount = m.amount < 0 ? -m.amount : m.amount;
+      if (m.amount < 0) {
+        value = ~value;
+      }
+      if (amount > 63) {
+        amount = 63;  // A -64 or -128 from a bad patch would wrap to 0.
+      }
+      value = U8U8MulShift8(value, amount << 2);
+    } else {
+      value = part.modulation_source(0, MOD_SRC_OP_1 + editor.subpage());
     }
-  } else if (editor.current_page() == PAGE_MOD_OPERATORS) {
-    uint8_t current_operator_value = part.modulation_source(0,
-        MOD_SRC_OP_1 + editor.subpage());
-    if (current_operator_value > led_pwm_counter_) {
-      led_pattern |= LED_6_MASK;
-    }
+    uint16_t level = U8U8Mul(value, 5);  // LEDs 2-6, 256 steps each.
+    led_pattern = (2 << (level >> 8)) - 1;
+    pulse_mask = 2 << (level >> 8);  // The next LED fades in.
+    pulse = level;  // Low byte.
   }
   if (switch_state_[SWITCH_SHIFT] == 0x00) {
     led_pattern |= LED_WRITE_MASK;  // FUNC held.
   }
   led_pattern_ = led_pattern;
+  led_pulse_mask_ = pulse_mask;
   led_pulse_ = pulse;
 }
 
