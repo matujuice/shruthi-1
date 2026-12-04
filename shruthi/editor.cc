@@ -2169,19 +2169,62 @@ void Editor::DisplaySplashScreen() {
   ToggleLoadSaveAction();
 }
 
+// CCCP in Morse (-.-. -.-. -.-. .--. then a word gap), 1 bit per unit.
+static const prog_uint8_t morse_cccp[] PROGMEM = {
+  0xeb, 0xa3, 0xae, 0x8e, 0xba, 0x2e, 0xe8, 0x00 };
+
 /* static */
-uint8_t Editor::ticker_pulse(uint8_t led) {
-  // All LEDs breathe every 2 s at boot. In the saver (4 s, as the scrolling)
-  // each LED leads its left neighbour: a slow tide rolling right to left.
+void Editor::ticker_levels(volatile uint8_t* levels) {
+  // Boot: a Vostok countdown, the 8 LEDs going out right to left over the
+  // scroll, then a launch flare fading over the hammer and sickle.
+  // Saver: Sputnik, a dot orbiting back and forth that keys CCCP in Morse and
+  // leaves a fading tail.
+  static uint8_t glow[8];
+  static uint8_t last_tick;
   uint32_t now = milliseconds();
-  uint16_t t = saver_ ? now >> 1 : now;
-  if (saver_) {
-    t += led * 170;
+  uint8_t tick = now >> 4;
+  bool decay = tick != last_tick;  // Tail: -1/16 every 16 ms.
+  last_tick = tick;
+  bool launch = boot_step_ == kTickerSteps - 1;
+  int32_t left = popup_until_ - now;
+  uint16_t elapsed = (launch ? 1000 : 180) - (left < 0 ? 0 : left);
+  uint16_t t = now & 4095;
+  uint8_t u = (t & 2048 ? 4095 - t : t) >> 3;  // 0..255..0 every 4 s.
+  uint8_t eased = u < 128 ? U8U8Mul(u, u) >> 7 :
+      255 - (U8U8Mul(255 - u, 255 - u) >> 7);  // Slows at the ends.
+  int16_t position = U8U8Mul(eased, 7);  // LED i sits at i * 255.
+  uint8_t unit = static_cast<uint16_t>(now >> 7) % 60;  // 128 ms units.
+  bool key = pgm_read_byte(morse_cccp + (unit >> 3)) & (0x80 >> (unit & 7));
+  // Countdown: 8 LEDs worth of light (2048) down to 0 over 21 x 180 ms.
+  int16_t remaining = 2048 -
+      (static_cast<uint16_t>(boot_step_ * 180 + elapsed) * 17U >> 5);
+  for (uint8_t i = 0; i < 8; ++i) {
+    int16_t b;
+    if (saver_) {
+      int16_t d = position - i * 255;
+      if (d < 0) {
+        d = -d;
+      }
+      uint8_t dot = d < 255 ? 255 - d : 0;
+      if (!key) {
+        dot >>= 2;
+      }
+      if (decay) {
+        glow[i] -= glow[i] >> 4;
+      }
+      if (dot > glow[i]) {
+        glow[i] = dot;
+      }
+      b = glow[i];
+    } else if (launch) {
+      b = elapsed >= 1020 ? 0 : 255 - (elapsed >> 2);
+    } else {
+      b = remaining - i * 256;
+      b = b < 0 ? 0 : b > 255 ? 255 : b;
+    }
+    // Squared for a softer fade; floor 1/16 so the LEDs never go off.
+    levels[i] = 16 + U8U8MulShift8(U8U8MulShift8(b, b), 239);
   }
-  t &= 2047;
-  uint8_t x = (t & 1024 ? 2047 - t : t) >> 2;  // 0..255..0
-  // Squared for a softer fade; floor 1/16 so the LEDs never go off.
-  return 16 + U8U8MulShift8(U8U8MulShift8(x, x), 239);
 }
 
 /* static */

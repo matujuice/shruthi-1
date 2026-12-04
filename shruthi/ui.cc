@@ -231,8 +231,12 @@ void Ui::DebounceSwitches() {
 /* static */
 void Ui::RefreshLeds() {
   bool ticker = !progress_bar_ && editor.ticker_shown();
-  for (uint8_t i = 0; i < 8; ++i) {
-    led_levels_[i] = ticker ? editor.ticker_pulse(i) : 0;
+  if (ticker) {
+    editor.ticker_levels(led_levels_);
+  } else {
+    for (uint8_t i = 0; i < 8; ++i) {
+      led_levels_[i] = 0;
+    }
   }
   // The progress bar overrides the default pattern.
   if (progress_bar_) {
