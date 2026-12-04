@@ -2222,8 +2222,9 @@ void Editor::ticker_levels(volatile uint8_t* levels) {
       b = remaining - i * 256;
       b = b < 0 ? 0 : b > 255 ? 255 : b;
     }
-    // Squared for a softer fade; floor 1/16 so the LEDs never go off.
-    levels[i] = 16 + U8U8MulShift8(U8U8MulShift8(b, b), 239);
+    // Squared for a softer fade; floor 1/16 so the LEDs never go off (greens
+    // are brighter, so they idle at the lowest PWM step instead).
+    levels[i] = (i < 6 ? 16 : 1) + U8U8MulShift8(U8U8MulShift8(b, b), 239);
   }
 }
 
