@@ -2193,7 +2193,7 @@ void Editor::ticker_levels(volatile uint8_t* levels) {
   uint8_t eased = u < 128 ? U8U8Mul(u, u) >> 7 :
       255 - (U8U8Mul(255 - u, 255 - u) >> 7);  // Slows at the ends.
   int16_t position = U8U8Mul(eased, 7);  // LED i sits at i * 255.
-  uint8_t unit = static_cast<uint16_t>(now >> 7) % 60;  // 128 ms units.
+  uint8_t unit = static_cast<uint16_t>(now >> 8) % 60;  // 256 ms units.
   bool key = pgm_read_byte(morse_cccp + (unit >> 3)) & (0x80 >> (unit & 7));
   // Countdown: 8 LEDs worth of light (2048) down to 0 over 21 x 180 ms.
   int16_t remaining = 2048 -
@@ -2206,25 +2206,22 @@ void Editor::ticker_levels(volatile uint8_t* levels) {
         d = -d;
       }
       uint8_t dot = d < 255 ? 255 - d : 0;
-      if (!key) {
-        dot >>= 2;
-      }
       if (decay) {
         glow[i] -= glow[i] >> 4;
       }
       if (dot > glow[i]) {
         glow[i] = dot;
       }
-      b = glow[i];
+      // Morse dims the whole comet, so the dot stays its brightest part.
+      b = key ? glow[i] : glow[i] >> 1;
     } else if (launch) {
       b = elapsed >= 1020 ? 0 : 255 - (elapsed >> 2);
     } else {
       b = remaining - i * 256;
       b = b < 0 ? 0 : b > 255 ? 255 : b;
     }
-    // Squared for a softer fade; floor 1/16 so the LEDs never go off (greens
-    // are brighter, so they idle at the lowest PWM step instead).
-    levels[i] = (i < 6 ? 16 : 1) + U8U8MulShift8(U8U8MulShift8(b, b), 239);
+    // Squared for a softer fade; idle at the lowest PWM step, never off.
+    levels[i] = 1 + U8U8MulShift8(U8U8MulShift8(b, b), 254);
   }
 }
 
