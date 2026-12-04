@@ -32,6 +32,7 @@
 #include "shruthi/storage.h"
 #include "shruthi/part.h"
 #include "shruthi/ui.h"
+#include "avrlib/random.h"
 #include "avrlib/string.h"
 #include "avrlib/time.h"
 
@@ -2169,16 +2170,12 @@ void Editor::DisplaySplashScreen() {
   ToggleLoadSaveAction();
 }
 
-// CCCP in Morse (-.-. -.-. -.-. .--. then a word gap), 1 bit per unit.
-static const prog_uint8_t morse_cccp[] PROGMEM = {
-  0xeb, 0xa3, 0xae, 0x8e, 0xba, 0x2e, 0xe8, 0x00 };
-
 /* static */
 void Editor::ticker_levels(volatile uint8_t* levels) {
   // Boot: a Vostok countdown, the 8 LEDs going out right to left over the
   // scroll, then a launch flare fading over the hammer and sickle.
-  // Saver: Sputnik, a dot orbiting back and forth that keys CCCP in Morse and
-  // leaves a fading tail.
+  // Saver: Sputnik, a dot orbiting back and forth with a slight flicker,
+  // leaving a fading tail.
   static uint8_t glow[8];
   static uint8_t last_tick;
   uint32_t now = milliseconds();
@@ -2193,8 +2190,10 @@ void Editor::ticker_levels(volatile uint8_t* levels) {
   uint8_t eased = u < 128 ? U8U8Mul(u, u) >> 7 :
       255 - (U8U8Mul(255 - u, 255 - u) >> 7);  // Slows at the ends.
   int16_t position = U8U8Mul(eased, 7);  // LED i sits at i * 255.
-  uint8_t unit = static_cast<uint16_t>(now >> 8) % 60;  // 256 ms units.
-  bool key = pgm_read_byte(morse_cccp + (unit >> 3)) & (0x80 >> (unit & 7));
+  static uint8_t flicker = 255;
+  if (decay && !(tick & 3)) {
+    flicker = 216 + Random::GetByte() % 40;  // New level every 64 ms.
+  }
   // Countdown: 8 LEDs worth of light (2048) down to 0 over 21 x 180 ms.
   int16_t remaining = 2048 -
       (static_cast<uint16_t>(boot_step_ * 180 + elapsed) * 17U >> 5);
@@ -2212,8 +2211,8 @@ void Editor::ticker_levels(volatile uint8_t* levels) {
       if (dot > glow[i]) {
         glow[i] = dot;
       }
-      // Morse dims the whole comet, so the dot stays its brightest part.
-      b = key ? glow[i] : glow[i] >> 1;
+      // Flicker scales the whole comet, so the dot stays its brightest part.
+      b = U8U8MulShift8(glow[i], flicker);
     } else if (launch) {
       // Flare 150 ms in, once the symbol has landed; fades by the end.
       int16_t e = elapsed - 150;
@@ -2223,8 +2222,9 @@ void Editor::ticker_levels(volatile uint8_t* levels) {
       b = remaining - i * 256;
       b = b < 0 ? 0 : b > 255 ? 255 : b;
     }
-    // Squared for a softer fade; idle at the lowest PWM step, never off.
-    levels[i] = 1 + U8U8MulShift8(U8U8MulShift8(b, b), 254);
+    // Squared for a softer fade. Boot idles at the lowest PWM step; the saver
+    // lets LEDs far from the dot's tail go fully off.
+    levels[i] = !saver_ + U8U8MulShift8(U8U8MulShift8(b, b), 254);
   }
 }
 
