@@ -2215,7 +2215,10 @@ void Editor::ticker_levels(volatile uint8_t* levels) {
       // Morse dims the whole comet, so the dot stays its brightest part.
       b = key ? glow[i] : glow[i] >> 1;
     } else if (launch) {
-      b = elapsed >= 1020 ? 0 : 255 - (elapsed >> 2);
+      // Flare 150 ms in, once the symbol has landed; fades by the end.
+      int16_t e = elapsed - 150;
+      b = e < 0 ? 0 : 255 - (e * 5 >> 4);
+      b = b < 0 ? 0 : b;
     } else {
       b = remaining - i * 256;
       b = b < 0 ? 0 : b > 255 ? 255 : b;
