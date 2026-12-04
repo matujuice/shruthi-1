@@ -2227,8 +2227,8 @@ void Editor::ticker_levels(volatile uint8_t* levels) {
       // Flicker scales the whole comet, so the dot stays its brightest part.
       b = U8U8MulShift8(glow[i], flicker);
     } else if (launch) {
-      // Flare 150 ms in, once the symbol has landed; fades by the end.
-      int16_t e = elapsed - 150;
+      // Flare 100 ms in, once the symbol has landed; fades by the end.
+      int16_t e = elapsed - 100;
       b = e < 0 ? 0 : 255 - (e * 5 >> 4);
       b = b < 0 ? 0 : b;
     } else {
