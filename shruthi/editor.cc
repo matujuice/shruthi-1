@@ -2186,11 +2186,15 @@ void Editor::DisplaySplashScreen() {
   ToggleLoadSaveAction();
 }
 
-// "CCCP POEKHALI" (Gagarin's "let's go!") in Morse, 1 bit per unit, each
-// word followed by a word gap.
+// "CCCP POEKHALI PROLETARII VSEKH STRAN SOEDINYAITES" (USSR, Gagarin's
+// "let's go!", "workers of the world, unite!") in Morse, 1 bit per unit,
+// each word followed by a word gap.
 static const prog_uint8_t morse_cccp[] PROGMEM = {
   0xeb, 0xa3, 0xae, 0x8e, 0xba, 0x2e, 0xe8, 0x0b, 0xba, 0x3b, 0xb8, 0x8e,
-  0xb8, 0xaa, 0x2e, 0x2e, 0xa2, 0x80 };
+  0xb8, 0xaa, 0x2e, 0x2e, 0xa2, 0x80, 0xbb, 0xa2, 0xe8, 0xee, 0xe2, 0xea,
+  0x23, 0x8b, 0x8b, 0xa2, 0x8a, 0x02, 0xae, 0x2a, 0x23, 0xae, 0x2a, 0x80,
+  0xa8, 0xe2, 0xe8, 0xb8, 0xe8, 0x0a, 0x8e, 0xee, 0x23, 0xa8, 0xa3, 0xa3,
+  0xae, 0xe2, 0xe2, 0x8e, 0x22, 0xa0, 0x00 };
 
 /* static */
 void Editor::ticker_levels(volatile uint8_t* levels) {
@@ -2212,7 +2216,7 @@ void Editor::ticker_levels(volatile uint8_t* levels) {
   uint8_t eased = u < 128 ? U8U8Mul(u, u) >> 7 :
       255 - (U8U8Mul(255 - u, 255 - u) >> 7);  // Slows at the ends.
   int16_t position = U8U8Mul(eased, 5);  // Red LED i sits at i * 255.
-  uint8_t unit = static_cast<uint16_t>(now >> 7) % (sizeof(morse_cccp) * 8);  // 128 ms units.
+  uint16_t unit = static_cast<uint16_t>(now >> 7) % (sizeof(morse_cccp) * 8);  // 128 ms units.
   bool key = pgm_read_byte(morse_cccp + (unit >> 3)) & (0x80 >> (unit & 7));
   static uint8_t flicker = 255;
   if (decay && !(tick & 3)) {
