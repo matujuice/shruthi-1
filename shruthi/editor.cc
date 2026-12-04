@@ -1050,13 +1050,13 @@ bool Editor::PopupTick() {
           }
         }
       } else {
-        // Boot: 180 ms per letter like before, so the pixel comes from the
+        // Boot: 270 ms per letter (slower than the old 180, the LCD smears), so the pixel comes from the
         // clock and frames skip pixels. A frame waits for the last one's
         // glyphs to finish loading, or the bottom row lags the top.
         if (glyph_dirty_) {
           return false;
         }
-        uint16_t px = (static_cast<uint16_t>(milliseconds()) - ticker_start_) / 36;
+        uint16_t px = (static_cast<uint16_t>(milliseconds()) - ticker_start_) / 54;
         if (px > (kTickerSteps - 1) * 5) {
           px = (kTickerSteps - 1) * 5;
         }
@@ -2224,9 +2224,9 @@ void Editor::ticker_levels(volatile uint8_t* levels) {
   if (decay && !(tick & 3)) {
     flicker = 216 + Random::GetByte() % 40;  // New level every 64 ms.
   }
-  // Countdown: 8 LEDs worth of light (2048) down to 0 over the 3.78 s scroll.
+  // Countdown: 8 LEDs worth of light (2048) down to 0 over the 5.67 s scroll.
   uint16_t since = static_cast<uint16_t>(now) - ticker_start_;
-  int16_t remaining = 2048 - ((since > 3780 ? 3780 : since) * 9 >> 4);
+  int16_t remaining = 2048 - ((since > 5670 ? 5670 : since) * 3 >> 3);
   for (uint8_t i = 0; i < 8; ++i) {
     int16_t b;
     if (saver_) {
@@ -2288,7 +2288,7 @@ void Editor::BootStep() {
   // each). Boot: next frame as soon as this one loads. The hammer and sickle
   // stays 1 s once landed.
   popup_until_ = milliseconds() +
-      (boot_step_ == kTickerSteps - 1 && !shift ? 1000 : saver_ ? 80 : 36);
+      (boot_step_ == kTickerSteps - 1 && !shift ? 1000 : saver_ ? 80 : 54);
 }
 
 /* static */
