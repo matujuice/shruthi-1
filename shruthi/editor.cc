@@ -1037,8 +1037,9 @@ bool Editor::PopupTick() {
   }
   int32_t left = popup_until_ - milliseconds();
   if (popup_phase_ == 0xfe && !saver_ && boot_step_ == kTickerSteps - 1) {
-    // Screen flash with the LED flare: 100 to 400 ms after landing.
-    bool negative = left < 900 && left > 600;
+    // Screen flash 30 to 330 ms after landing: the LCD takes ~70 ms to draw
+    // it, so it lines up with the LED flare at 100 ms.
+    bool negative = left < 1470 && left > 1170;
     if (negative != ticker_negative_) {
       ticker_negative_ = negative;
       uint32_t until = popup_until_;
@@ -2205,7 +2206,7 @@ void Editor::ticker_levels(volatile uint8_t* levels) {
   last_tick = tick;
   bool launch = boot_step_ == kTickerSteps - 1;
   int32_t left = popup_until_ - now;
-  uint16_t elapsed = (launch ? 1000 : 180) - (left < 0 ? 0 : left);
+  uint16_t elapsed = (launch ? 1500 : 180) - (left < 0 ? 0 : left);
   uint16_t t = now & 4095;
   uint8_t u = (t & 2048 ? 4095 - t : t) >> 3;  // 0..255..0 every 4 s.
   uint8_t eased = u < 128 ? U8U8Mul(u, u) >> 7 :
@@ -2271,9 +2272,9 @@ void Editor::BootStep() {
       ticker_negative_ ? 0x1f : 0);
   PrintLines();
   // Scroll steps 180 ms at boot, 400 ms in the saver; the hammer and sickle
-  // stays 1 s.
+  // stays 1.5 s.
   popup_until_ = milliseconds() +
-      (step == kTickerSteps - 1 ? 1000 : saver_ ? 400 : 180);
+      (step == kTickerSteps - 1 ? 1500 : saver_ ? 400 : 180);
 }
 
 /* static */
