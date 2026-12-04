@@ -691,7 +691,15 @@ static uint8_t number_hidden_;
 
 // Boot screens: 0 to kTickerSteps - 1 scroll the ticker.
 static uint8_t boot_step_;
+static uint8_t ticker_shift_;  // 0-4: pixels scrolled into the next step.
 static bool saver_;  // Screen saver: the ticker loops until any input.
+
+// tall_font index of ticker cell k, counted from the window's start at step 0.
+static uint8_t TickerCell(uint8_t k) {
+  return !saver_ && k < kTickerWindow ? 0xff :
+      pgm_read_byte(boot_ticker + (k + kTickerLength - kTickerWindow) %
+          kTickerLength);
+}
 
 // Starts a new glyph screen and draws tall_font characters from column 0 of
 // both rows. Two passes, as in DisplayEditOverviewPage.
@@ -1032,9 +1040,12 @@ bool Editor::PopupTick() {
   }
   int32_t left = popup_until_ - milliseconds();
   if (left <= 0) {
-    if (popup_phase_ == 0xfe && (++boot_step_ < kTickerSteps || saver_)) {
-      if (boot_step_ == kTickerSteps) {  // The saver goes round again.
-        boot_step_ = 0;
+    if (popup_phase_ == 0xfe && (saver_ || boot_step_ < kTickerSteps - 1)) {
+      if (++ticker_shift_ == 5) {
+        ticker_shift_ = 0;
+        if (++boot_step_ == kTickerSteps) {  // The saver goes round again.
+          boot_step_ = 0;
+        }
       }
       BootStep();
       return false;
@@ -1058,6 +1069,7 @@ void Editor::ScreenSaver() {
   saver_ = true;
   display.set_cursor_position(kLcdNoCursor);
   boot_step_ = 0;
+  ticker_shift_ = 0;
   popup_phase_ = 0xfe;
   BootStep();
 }
@@ -2161,6 +2173,7 @@ void Editor::DisplaySplashScreen() {
   // ПОЛИВОКС and the hammer and sickle scroll by in the tall font, then the
   // title card, then PRESET.
   boot_step_ = 0;
+  ticker_shift_ = 0;
   popup_phase_ = 0xfe;
   BootStep();
   uint16_t last = part.system_settings().last_patch;
@@ -2184,7 +2197,8 @@ void Editor::ticker_levels(volatile uint8_t* levels) {
   last_tick = tick;
   bool launch = boot_step_ == kTickerSteps - 1;
   int32_t left = popup_until_ - now;
-  uint16_t elapsed = (launch ? 1000 : 180) - (left < 0 ? 0 : left);
+  uint16_t elapsed = (launch ? 1000 : ticker_shift_ * 36 + 36) -
+      (left < 0 ? 0 : left);  // Into the step.
   uint16_t t = now & 4095;
   uint8_t u = (t & 2048 ? 4095 - t : t) >> 3;  // 0..255..0 every 4 s.
   uint8_t eased = u < 128 ? U8U8Mul(u, u) >> 7 :
@@ -2230,21 +2244,34 @@ void Editor::ticker_levels(volatile uint8_t* levels) {
 
 /* static */
 void Editor::BootStep() {
-  uint8_t step = boot_step_;
+  // Pixel scroll: each cell is its tall glyph shifted left by ticker_shift_,
+  // with the next one sliding in. Cell i owns slots i (top) and 4 + i.
+  uint8_t shift = ticker_shift_;
   memset(line_buffer_, ' ', sizeof(line_buffer_));
-  uint8_t chars[kTickerWindow];
-  for (uint8_t i = 0; i < kTickerWindow; ++i) {
-    uint8_t j = step + i + kTickerLength - kTickerWindow;
-    chars[i] = !saver_ && step + i < kTickerWindow ? 0xff :
-        pgm_read_byte(boot_ticker + j % kTickerLength);
+  char* row_0 = line_buffer_ + ((kLcdWidth - kTickerWindow) >> 1);
+  uint8_t mask = 1;  // Shifted, never 1 << i (see GlyphGet).
+  for (uint8_t i = 0; i < kTickerWindow; ++i, mask <<= 1) {
+    uint8_t left = TickerCell(boot_step_ + i);
+    uint8_t right = TickerCell(boot_step_ + i + 1);
+    for (uint8_t r = 0; r < 16; ++r) {
+      uint8_t a = left == 0xff ? 0 : pgm_read_byte(tall_font + 16 * left + r);
+      uint8_t b = right == 0xff ? 0 : pgm_read_byte(tall_font + 16 * right + r);
+      uint8_t slot = r < 8 ? i : i + 4;
+      uint8_t bits = ((a << shift) | (b >> (5 - shift))) & 0x1f;
+      if (glyph_[slot][r & 7] != bits) {
+        glyph_[slot][r & 7] = bits;
+        glyph_dirty_ |= r < 8 ? mask : mask << 4;
+      }
+    }
+    row_0[i] = 8 + i;
+    row_0[kLcdWidth + 1 + i] = 12 + i;
   }
-  PrintTall(chars, kTickerWindow,
-      line_buffer_ + ((kLcdWidth - kTickerWindow) >> 1));
+  glyph_used_ = 0xff;
   PrintLines();
-  // Scroll steps 180 ms at boot, 400 ms in the saver; the hammer and sickle
-  // stays 1 s.
+  // A scroll step is 5 pixels: 180 ms at boot, 400 ms in the saver. The
+  // hammer and sickle stays 1 s once landed.
   popup_until_ = milliseconds() +
-      (step == kTickerSteps - 1 ? 1000 : saver_ ? 400 : 180);
+      (boot_step_ == kTickerSteps - 1 && !shift ? 1000 : saver_ ? 80 : 36);
 }
 
 /* static */
