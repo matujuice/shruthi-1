@@ -370,13 +370,14 @@ void Ui::DoEvents() {
   if (queue_.idle_time_ms() > pause_ms) {
     idle_time_ += queue_.idle_time_ms();
     queue_.Touch();
+    // A pause ends the knob gesture: relock, so supply noise from notes isn't
+    // read as a turn (it would edit and keep the screen saver away).
+    LockPotentiometers();
     refresh_display |= editor.Relax();
     bool show_screen_saver = idle_time_ >= 100000 && \
         (part.system_settings().display_delay & 0x10);
     if (show_screen_saver) {
       idle_time_ = 100000;
-      // Notes add supply noise that an unlocked pot reads as a turn.
-      LockPotentiometers();
       editor.ScreenSaver();
     }
     if (part.dirty()) {
