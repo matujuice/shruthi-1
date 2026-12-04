@@ -41,6 +41,7 @@ uint8_t Ui::led_pattern_;
 uint8_t Ui::led_pwm_counter_;
 volatile uint8_t Ui::led_pulse_;
 volatile uint8_t Ui::led_pulse_mask_;
+volatile uint8_t Ui::led_levels_[8];
 uint8_t Ui::pots_multiplexer_address_;
 int16_t Ui::adc_values_[4];
 int8_t Ui::adc_thresholds_[4];
@@ -148,8 +149,14 @@ void Ui::WriteShiftRegister() {
   io_.Send(part.pvk_routing_byte());
 
   // PWM compared here, in step with each write: no main-loop jitter.
-  io_.Send(led_pulse_ > led_pwm_counter_ ?
-      led_pattern_ | led_pulse_mask_ : led_pattern_);
+  uint8_t pattern = led_pulse_ > led_pwm_counter_ ?
+      led_pattern_ | led_pulse_mask_ : led_pattern_;
+  for (uint8_t i = 0; i < 8; ++i) {
+    if (led_levels_[i] > led_pwm_counter_) {
+      pattern |= 1 << i;
+    }
+  }
+  io_.Send(pattern);
   io_.End();
 }
 
@@ -223,6 +230,10 @@ void Ui::DebounceSwitches() {
 
 /* static */
 void Ui::RefreshLeds() {
+  bool ticker = !progress_bar_ && editor.ticker_shown();
+  for (uint8_t i = 0; i < 8; ++i) {
+    led_levels_[i] = ticker ? editor.ticker_pulse(i) : 0;
+  }
   // The progress bar overrides the default pattern.
   if (progress_bar_) {
     led_pattern_ = progress_bar_;
@@ -234,8 +245,7 @@ void Ui::RefreshLeds() {
   uint8_t pulse = 0;
   uint8_t pulse_mask = 0xff;
   uint8_t page = editor.current_page();
-  if (editor.ticker_shown()) {
-    pulse = editor.ticker_pulse();
+  if (ticker) {
     led_pattern = 0;
   } else if (page == PAGE_MOD_MATRIX || page == PAGE_MOD_OPERATORS) {
     // Bar on the red LEDs (no page lights). Matrix: the selected row's source

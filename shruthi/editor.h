@@ -183,7 +183,7 @@ class Editor {
     return page_definition_[current_page_].leds_pattern;
   }
   // Boot/saver ticker: all LEDs breathe at this brightness.
-  static uint8_t ticker_pulse();
+  static uint8_t ticker_pulse(uint8_t led);  // led: 0 = leftmost .. 7.
   static inline bool ticker_shown() {
     return popup_until_ && popup_phase_ == 0xfe;
   }
