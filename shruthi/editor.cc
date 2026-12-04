@@ -692,6 +692,7 @@ static uint8_t number_hidden_;
 // Boot screens: 0 to kTickerSteps - 1 scroll the ticker.
 static uint8_t boot_step_;
 static uint8_t ticker_shift_;  // 0-4: pixels scrolled into the next step.
+static uint16_t ticker_start_;  // Boot: ms when the scroll started.
 static bool saver_;  // Screen saver: the ticker loops until any input.
 
 // tall_font index of ticker cell k, counted from the window's start at step 0.
@@ -1041,11 +1042,26 @@ bool Editor::PopupTick() {
   int32_t left = popup_until_ - milliseconds();
   if (left <= 0) {
     if (popup_phase_ == 0xfe && (saver_ || boot_step_ < kTickerSteps - 1)) {
-      if (++ticker_shift_ == 5) {
-        ticker_shift_ = 0;
-        if (++boot_step_ == kTickerSteps) {  // The saver goes round again.
-          boot_step_ = 0;
+      if (saver_) {
+        if (++ticker_shift_ == 5) {
+          ticker_shift_ = 0;
+          if (++boot_step_ == kTickerSteps) {  // Goes round again.
+            boot_step_ = 0;
+          }
         }
+      } else {
+        // Boot: 180 ms per letter like before, so the pixel comes from the
+        // clock and frames skip pixels. A frame waits for the last one's
+        // glyphs to finish loading, or the bottom row lags the top.
+        if (glyph_dirty_) {
+          return false;
+        }
+        uint16_t px = (static_cast<uint16_t>(milliseconds()) - ticker_start_) / 36;
+        if (px > (kTickerSteps - 1) * 5) {
+          px = (kTickerSteps - 1) * 5;
+        }
+        boot_step_ = px / 5;
+        ticker_shift_ = px % 5;
       }
       BootStep();
       return false;
@@ -2174,6 +2190,7 @@ void Editor::DisplaySplashScreen() {
   // title card, then PRESET.
   boot_step_ = 0;
   ticker_shift_ = 0;
+  ticker_start_ = milliseconds();
   popup_phase_ = 0xfe;
   BootStep();
   uint16_t last = part.system_settings().last_patch;
@@ -2197,8 +2214,7 @@ void Editor::ticker_levels(volatile uint8_t* levels) {
   last_tick = tick;
   bool launch = boot_step_ == kTickerSteps - 1;
   int32_t left = popup_until_ - now;
-  uint16_t elapsed = (launch ? 1000 : ticker_shift_ * 80 + 80) -
-      (left < 0 ? 0 : left);  // Into the step.
+  uint16_t elapsed = 1000 - (left < 0 ? 0 : left);  // Into the launch.
   uint16_t t = now & 4095;
   uint8_t u = (t & 2048 ? 4095 - t : t) >> 3;  // 0..255..0 every 4 s.
   uint8_t eased = u < 128 ? U8U8Mul(u, u) >> 7 :
@@ -2208,9 +2224,9 @@ void Editor::ticker_levels(volatile uint8_t* levels) {
   if (decay && !(tick & 3)) {
     flicker = 216 + Random::GetByte() % 40;  // New level every 64 ms.
   }
-  // Countdown: 8 LEDs worth of light (2048) down to 0 over 21 x 400 ms.
-  int16_t remaining = 2048 -
-      (static_cast<uint16_t>(boot_step_ * 400U + elapsed) >> 2);
+  // Countdown: 8 LEDs worth of light (2048) down to 0 over the 3.78 s scroll.
+  uint16_t since = static_cast<uint16_t>(now) - ticker_start_;
+  int16_t remaining = 2048 - ((since > 3780 ? 3780 : since) * 9 >> 4);
   for (uint8_t i = 0; i < 8; ++i) {
     int16_t b;
     if (saver_) {
@@ -2268,10 +2284,11 @@ void Editor::BootStep() {
   }
   glyph_used_ = 0xff;
   PrintLines();
-  // 80 ms per pixel: a frame reloads up to 8 glyphs (9 bytes, 9 ms each). The
-  // hammer and sickle stays 1 s once landed.
+  // Saver: 80 ms per pixel, a frame reloads up to 8 glyphs (9 bytes, 9 ms
+  // each). Boot: next frame as soon as this one loads. The hammer and sickle
+  // stays 1 s once landed.
   popup_until_ = milliseconds() +
-      (boot_step_ == kTickerSteps - 1 && !shift ? 1000 : 80);
+      (boot_step_ == kTickerSteps - 1 && !shift ? 1000 : saver_ ? 80 : 36);
 }
 
 /* static */
