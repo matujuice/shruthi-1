@@ -2170,12 +2170,16 @@ void Editor::DisplaySplashScreen() {
   ToggleLoadSaveAction();
 }
 
+// CCCP in Morse (-.-. -.-. -.-. .--. then a word gap), 1 bit per unit.
+static const prog_uint8_t morse_cccp[] PROGMEM = {
+  0xeb, 0xa3, 0xae, 0x8e, 0xba, 0x2e, 0xe8, 0x00 };
+
 /* static */
 void Editor::ticker_levels(volatile uint8_t* levels) {
   // Boot: a Vostok countdown, the 8 LEDs going out right to left over the
   // scroll, then a launch flare fading over the hammer and sickle.
-  // Saver: Sputnik, a dot orbiting back and forth with a slight flicker,
-  // leaving a fading tail.
+  // Saver: Sputnik, a dot circling the 6 red LEDs with a slight flicker and a
+  // fading tail, while the 2 green ones key CCCP in Morse.
   static uint8_t glow[8];
   static uint8_t last_tick;
   uint32_t now = milliseconds();
@@ -2185,11 +2189,10 @@ void Editor::ticker_levels(volatile uint8_t* levels) {
   bool launch = boot_step_ == kTickerSteps - 1;
   int32_t left = popup_until_ - now;
   uint16_t elapsed = (launch ? 1000 : 180) - (left < 0 ? 0 : left);
-  uint16_t t = now & 4095;
-  uint8_t u = (t & 2048 ? 4095 - t : t) >> 3;  // 0..255..0 every 4 s.
-  uint8_t eased = u < 128 ? U8U8Mul(u, u) >> 7 :
-      255 - (U8U8Mul(255 - u, 255 - u) >> 7);  // Slows at the ends.
-  int16_t position = U8U8Mul(eased, 7);  // LED i sits at i * 255.
+  // LED i sits at i * 256 on a ring of 6; one lap every 3 s.
+  int16_t position = static_cast<uint16_t>(now >> 1) % 1536;
+  uint8_t unit = static_cast<uint16_t>(now >> 8) % 60;  // 256 ms units.
+  bool key = pgm_read_byte(morse_cccp + (unit >> 3)) & (0x80 >> (unit & 7));
   static uint8_t flicker = 255;
   if (decay && !(tick & 3)) {
     flicker = 216 + Random::GetByte() % 40;  // New level every 64 ms.
@@ -2199,10 +2202,15 @@ void Editor::ticker_levels(volatile uint8_t* levels) {
       (static_cast<uint16_t>(boot_step_ * 180 + elapsed) * 17U >> 5);
   for (uint8_t i = 0; i < 8; ++i) {
     int16_t b;
-    if (saver_) {
-      int16_t d = position - i * 255;
+    if (saver_ && i >= 6) {
+      b = key ? 255 : 0;
+    } else if (saver_) {
+      int16_t d = position - (i << 8);
       if (d < 0) {
         d = -d;
+      }
+      if (d > 768) {
+        d = 1536 - d;  // The short way round: LED 5 neighbours LED 0.
       }
       uint8_t dot = d < 255 ? 255 - d : 0;
       if (decay) {
