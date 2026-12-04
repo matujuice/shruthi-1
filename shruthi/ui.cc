@@ -238,29 +238,55 @@ void Ui::RefreshLeds() {
     pulse = editor.ticker_pulse();
     led_pattern = 0;
   } else if (page == PAGE_MOD_MATRIX || page == PAGE_MOD_OPERATORS) {
-    // Bar on the red LEDs (no page lights): LED 1 = lowest, LED 6 = highest.
-    // Matrix: the selected row's source x amount (flipped if negative), as in
-    // its shape close-up. Operators: the selected operator's output.
+    // Bar on the red LEDs (no page lights). Matrix: the selected row's source
+    // x amount, as voice.cc applies it: two-way sources (LFOs, bend, note,
+    // audio) fill out from LEDs 3-4 (right = up, both dim at zero), the others
+    // from LED 1. A negative amount flips. Operators: the output, from LED 1.
+    uint8_t source = MOD_SRC_OP_1 + editor.subpage();
+    uint8_t amount = 63;
+    bool two_way = false;
     uint8_t value;
     if (page == PAGE_MOD_MATRIX) {
       const Modulation& m = part.patch().modulation_matrix.modulation[
           editor.subpage()];
-      value = part.modulation_source(0, m.source);
-      uint8_t amount = m.amount < 0 ? -m.amount : m.amount;
-      if (m.amount < 0) {
-        value = ~value;
-      }
+      source = m.source;
+      amount = m.amount < 0 ? -m.amount : m.amount;
       if (amount > 63) {
         amount = 63;  // A -64 or -128 from a bad patch would wrap to 0.
       }
-      value = U8U8MulShift8(value, amount << 2);
+      two_way = source <= MOD_SRC_LFO_2 || source == MOD_SRC_PITCH_BEND ||
+          source == MOD_SRC_NOTE || source == MOD_SRC_AUDIO;
+      value = part.modulation_source(0, source);
+      if (m.amount < 0) {
+        value = ~value;
+      }
     } else {
-      value = part.modulation_source(0, MOD_SRC_OP_1 + editor.subpage());
+      value = part.modulation_source(0, source);
     }
-    uint16_t level = U8U8Mul(value, 5);  // LEDs 2-6, 256 steps each.
-    led_pattern = (2 << (level >> 8)) - 1;
-    pulse_mask = 2 << (level >> 8);  // The next LED fades in.
-    pulse = level;  // Low byte.
+    if (two_way) {
+      bool up = value & 0x80;
+      uint8_t distance = (up ? value : ~value) << 1;  // 0..254 from centre.
+      uint16_t level = U8U8Mul(U8U8MulShift8(distance, amount << 2), 3);
+      uint8_t n = level >> 8;  // Full LEDs on this side, 0-2.
+      pulse = level;  // Low byte: the next LED fades in.
+      if (level < 16) {
+        led_pattern = 0;
+        pulse_mask = LED_3_MASK | LED_4_MASK;
+        pulse = 16;
+      } else if (up) {
+        led_pattern = ((1 << n) - 1) << LED_4;
+        pulse_mask = LED_4_MASK << n;
+      } else {
+        led_pattern = ((1 << n) - 1) << (LED_3 + 1 - n);
+        pulse_mask = LED_3_MASK >> n;
+      }
+    } else {
+      value = U8U8MulShift8(value, amount << 2);
+      uint16_t level = U8U8Mul(value, 5);  // LEDs 2-6, 256 steps each.
+      led_pattern = (2 << (level >> 8)) - 1;
+      pulse_mask = 2 << (level >> 8);  // The next LED fades in.
+      pulse = level;  // Low byte.
+    }
   }
   if (switch_state_[SWITCH_SHIFT] == 0x00) {
     led_pattern |= LED_WRITE_MASK;  // FUNC held.
