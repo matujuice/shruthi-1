@@ -2172,12 +2172,11 @@ void Editor::DisplaySplashScreen() {
 /* static */
 uint8_t Editor::ticker_pulse(uint8_t led) {
   // All LEDs breathe every 2 s at boot. In the saver (4 s, as the scrolling)
-  // the middle LEDs lead: a ripple spreading out to both ends.
+  // each LED leads its left neighbour: a slow tide rolling right to left.
   uint32_t now = milliseconds();
   uint16_t t = saver_ ? now >> 1 : now;
   if (saver_) {
-    uint8_t distance = led < 4 ? 3 - led : led - 4;  // 0 (middle) .. 3 (ends).
-    t += (3 - distance) * 200;
+    t += led * 170;
   }
   t &= 2047;
   uint8_t x = (t & 1024 ? 2047 - t : t) >> 2;  // 0..255..0
