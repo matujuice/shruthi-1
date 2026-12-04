@@ -691,11 +691,13 @@ static uint8_t number_hidden_;
 
 // Boot screens: 0 to kTickerSteps - 1 scroll the ticker.
 static uint8_t boot_step_;
-static bool saver_;  // Screen saver: the ticker loops until any input.
+static bool saver_;
+static bool ticker_negative_;  // Launch: solid screen, symbol in negative.  // Screen saver: the ticker loops until any input.
 
 // Starts a new glyph screen and draws tall_font characters from column 0 of
 // both rows. Two passes, as in DisplayEditOverviewPage.
-static void PrintTall(const uint8_t* chars, uint8_t n, char* row_0) {
+static void PrintTall(const uint8_t* chars, uint8_t n, char* row_0,
+                      uint8_t invert = 0) {
   glyph_previous_ = glyph_used_;
   glyph_used_ = 0;
   for (uint8_t pass = 0; pass < 2; ++pass) {
@@ -705,10 +707,13 @@ static void PrintTall(const uint8_t* chars, uint8_t n, char* row_0) {
         continue;
       }
       uint8_t bits[8];
-      memcpy_P(bits, tall_font + 16 * chars[i], 8);
-      row_0[i] = GlyphGet(bits);
-      memcpy_P(bits, tall_font + 16 * chars[i] + 8, 8);
-      row_0[kLcdWidth + 1 + i] = GlyphGet(bits);
+      for (uint8_t half = 0; half < 2; ++half) {
+        memcpy_P(bits, tall_font + 16 * chars[i] + 8 * half, 8);
+        for (uint8_t r = 0; r < 8; ++r) {
+          bits[r] ^= invert;
+        }
+        row_0[half * (kLcdWidth + 1) + i] = GlyphGet(bits);
+      }
     }
   }
 }
@@ -1031,6 +1036,16 @@ bool Editor::PopupTick() {
     return false;
   }
   int32_t left = popup_until_ - milliseconds();
+  if (popup_phase_ == 0xfe && !saver_ && boot_step_ == kTickerSteps - 1) {
+    // Screen flash with the LED flare: 100 to 400 ms after landing.
+    bool negative = left < 900 && left > 600;
+    if (negative != ticker_negative_) {
+      ticker_negative_ = negative;
+      uint32_t until = popup_until_;
+      BootStep();
+      popup_until_ = until;
+    }
+  }
   if (left <= 0) {
     if (popup_phase_ == 0xfe && (++boot_step_ < kTickerSteps || saver_)) {
       if (boot_step_ == kTickerSteps) {  // The saver goes round again.
@@ -2244,7 +2259,7 @@ void Editor::ticker_levels(volatile uint8_t* levels) {
 /* static */
 void Editor::BootStep() {
   uint8_t step = boot_step_;
-  memset(line_buffer_, ' ', sizeof(line_buffer_));
+  memset(line_buffer_, ticker_negative_ ? 0xff : ' ', sizeof(line_buffer_));
   uint8_t chars[kTickerWindow];
   for (uint8_t i = 0; i < kTickerWindow; ++i) {
     uint8_t j = step + i + kTickerLength - kTickerWindow;
@@ -2252,7 +2267,8 @@ void Editor::BootStep() {
         pgm_read_byte(boot_ticker + j % kTickerLength);
   }
   PrintTall(chars, kTickerWindow,
-      line_buffer_ + ((kLcdWidth - kTickerWindow) >> 1));
+      line_buffer_ + ((kLcdWidth - kTickerWindow) >> 1),
+      ticker_negative_ ? 0x1f : 0);
   PrintLines();
   // Scroll steps 180 ms at boot, 400 ms in the saver; the hammer and sickle
   // stays 1 s.
