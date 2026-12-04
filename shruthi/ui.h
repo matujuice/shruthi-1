@@ -49,11 +49,6 @@ class Ui {
 
   static void Poll() {
     lcd.Tick();
-    if (!lcd.busy()) {
-      // Ended a nibble: start the next one now, not on the next poll. Doubles
-      // the LCD rate (one nibble per 500 us, E high for a whole poll).
-      lcd.Tick();
-    }
     
     // Negated: this unit's encoder has A/B swapped (turned the wrong way).
     int8_t increment = -encoder_.ReadEncoder();

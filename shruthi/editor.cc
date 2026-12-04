@@ -691,16 +691,7 @@ static uint8_t number_hidden_;
 
 // Boot screens: 0 to kTickerSteps - 1 scroll the ticker.
 static uint8_t boot_step_;
-static uint8_t ticker_shift_;  // 0-4: pixels scrolled into the next step.
-static uint16_t ticker_start_;  // Boot: ms when the scroll started.
 static bool saver_;  // Screen saver: the ticker loops until any input.
-
-// tall_font index of ticker cell k, counted from the window's start at step 0.
-static uint8_t TickerCell(uint8_t k) {
-  return !saver_ && k < kTickerWindow ? 0xff :
-      pgm_read_byte(boot_ticker + (k + kTickerLength - kTickerWindow) %
-          kTickerLength);
-}
 
 // Starts a new glyph screen and draws tall_font characters from column 0 of
 // both rows. Two passes, as in DisplayEditOverviewPage.
@@ -1041,21 +1032,10 @@ bool Editor::PopupTick() {
   }
   int32_t left = popup_until_ - milliseconds();
   if (left <= 0) {
-    if (popup_phase_ == 0xfe && (saver_ || boot_step_ < kTickerSteps - 1)) {
-      // 2 pixels per 72 ms frame: the old 180 ms per letter. A frame waits for
-      // the last one's glyphs to finish loading, or the bottom row lags.
-      if (glyph_dirty_) {
-        return false;
+    if (popup_phase_ == 0xfe && (++boot_step_ < kTickerSteps || saver_)) {
+      if (boot_step_ == kTickerSteps) {  // The saver goes round again.
+        boot_step_ = 0;
       }
-      uint8_t px = boot_step_ * 5 + ticker_shift_ + 2;
-      if (px >= kTickerSteps * 5) {
-        px -= kTickerSteps * 5;  // The saver goes round again.
-      }
-      if (!saver_ && px > (kTickerSteps - 1) * 5) {
-        px = (kTickerSteps - 1) * 5;  // Boot lands on the hammer and sickle.
-      }
-      boot_step_ = px / 5;
-      ticker_shift_ = px % 5;
       BootStep();
       return false;
     }
@@ -1078,7 +1058,6 @@ void Editor::ScreenSaver() {
   saver_ = true;
   display.set_cursor_position(kLcdNoCursor);
   boot_step_ = 0;
-  ticker_shift_ = 0;
   popup_phase_ = 0xfe;
   BootStep();
 }
@@ -2182,8 +2161,6 @@ void Editor::DisplaySplashScreen() {
   // ПОЛИВОКС and the hammer and sickle scroll by in the tall font, then the
   // title card, then PRESET.
   boot_step_ = 0;
-  ticker_shift_ = 0;
-  ticker_start_ = milliseconds();
   popup_phase_ = 0xfe;
   BootStep();
   uint16_t last = part.system_settings().last_patch;
@@ -2207,7 +2184,7 @@ void Editor::ticker_levels(volatile uint8_t* levels) {
   last_tick = tick;
   bool launch = boot_step_ == kTickerSteps - 1;
   int32_t left = popup_until_ - now;
-  uint16_t elapsed = 1000 - (left < 0 ? 0 : left);  // Into the launch.
+  uint16_t elapsed = (launch ? 1000 : 180) - (left < 0 ? 0 : left);
   uint16_t t = now & 4095;
   uint8_t u = (t & 2048 ? 4095 - t : t) >> 3;  // 0..255..0 every 4 s.
   uint8_t eased = u < 128 ? U8U8Mul(u, u) >> 7 :
@@ -2217,9 +2194,9 @@ void Editor::ticker_levels(volatile uint8_t* levels) {
   if (decay && !(tick & 3)) {
     flicker = 216 + Random::GetByte() % 40;  // New level every 64 ms.
   }
-  // Countdown: 8 LEDs worth of light (2048) down to 0 over the 3.78 s scroll.
-  uint16_t since = static_cast<uint16_t>(now) - ticker_start_;
-  int16_t remaining = 2048 - ((since > 3780 ? 3780 : since) * 9 >> 4);
+  // Countdown: 8 LEDs worth of light (2048) down to 0 over 21 x 180 ms.
+  int16_t remaining = 2048 -
+      (static_cast<uint16_t>(boot_step_ * 180 + elapsed) * 17U >> 5);
   for (uint8_t i = 0; i < 8; ++i) {
     int16_t b;
     if (saver_) {
@@ -2253,34 +2230,21 @@ void Editor::ticker_levels(volatile uint8_t* levels) {
 
 /* static */
 void Editor::BootStep() {
-  // Pixel scroll: each cell is its tall glyph shifted left by ticker_shift_,
-  // with the next one sliding in. Cell i owns slots i (top) and 4 + i.
-  uint8_t shift = ticker_shift_;
+  uint8_t step = boot_step_;
   memset(line_buffer_, ' ', sizeof(line_buffer_));
-  char* row_0 = line_buffer_ + ((kLcdWidth - kTickerWindow) >> 1);
-  uint8_t mask = 1;  // Shifted, never 1 << i (see GlyphGet).
-  for (uint8_t i = 0; i < kTickerWindow; ++i, mask <<= 1) {
-    uint8_t left = TickerCell(boot_step_ + i);
-    uint8_t right = TickerCell(boot_step_ + i + 1);
-    for (uint8_t r = 0; r < 16; ++r) {
-      uint8_t a = left == 0xff ? 0 : pgm_read_byte(tall_font + 16 * left + r);
-      uint8_t b = right == 0xff ? 0 : pgm_read_byte(tall_font + 16 * right + r);
-      uint8_t slot = r < 8 ? i : i + 4;
-      uint8_t bits = ((a << shift) | (b >> (5 - shift))) & 0x1f;
-      if (glyph_[slot][r & 7] != bits) {
-        glyph_[slot][r & 7] = bits;
-        glyph_dirty_ |= r < 8 ? mask : mask << 4;
-      }
-    }
-    row_0[i] = 8 + i;
-    row_0[kLcdWidth + 1 + i] = 12 + i;
+  uint8_t chars[kTickerWindow];
+  for (uint8_t i = 0; i < kTickerWindow; ++i) {
+    uint8_t j = step + i + kTickerLength - kTickerWindow;
+    chars[i] = !saver_ && step + i < kTickerWindow ? 0xff :
+        pgm_read_byte(boot_ticker + j % kTickerLength);
   }
-  glyph_used_ = 0xff;
+  PrintTall(chars, kTickerWindow,
+      line_buffer_ + ((kLcdWidth - kTickerWindow) >> 1));
   PrintLines();
-  // A frame reloads up to 8 glyphs (9 bytes, 9 ms each). The hammer and
-  // sickle stays 1 s once landed.
+  // Scroll steps 180 ms at boot, 400 ms in the saver; the hammer and sickle
+  // stays 1 s.
   popup_until_ = milliseconds() +
-      (boot_step_ == kTickerSteps - 1 && !shift ? 1000 : 72);
+      (step == kTickerSteps - 1 ? 1000 : saver_ ? 400 : 180);
 }
 
 /* static */
