@@ -1042,27 +1042,20 @@ bool Editor::PopupTick() {
   int32_t left = popup_until_ - milliseconds();
   if (left <= 0) {
     if (popup_phase_ == 0xfe && (saver_ || boot_step_ < kTickerSteps - 1)) {
-      if (saver_) {
-        if (++ticker_shift_ == 5) {
-          ticker_shift_ = 0;
-          if (++boot_step_ == kTickerSteps) {  // Goes round again.
-            boot_step_ = 0;
-          }
-        }
-      } else {
-        // Boot: 270 ms per letter (slower than the old 180, the LCD smears), so the pixel comes from the
-        // clock and frames skip pixels. A frame waits for the last one's
-        // glyphs to finish loading, or the bottom row lags the top.
-        if (glyph_dirty_) {
-          return false;
-        }
-        uint16_t px = (static_cast<uint16_t>(milliseconds()) - ticker_start_) / 54;
-        if (px > (kTickerSteps - 1) * 5) {
-          px = (kTickerSteps - 1) * 5;
-        }
-        boot_step_ = px / 5;
-        ticker_shift_ = px % 5;
+      // 2 pixels per 72 ms frame: the old 180 ms per letter. A frame waits for
+      // the last one's glyphs to finish loading, or the bottom row lags.
+      if (glyph_dirty_) {
+        return false;
       }
+      uint8_t px = boot_step_ * 5 + ticker_shift_ + 2;
+      if (px >= kTickerSteps * 5) {
+        px -= kTickerSteps * 5;  // The saver goes round again.
+      }
+      if (!saver_ && px > (kTickerSteps - 1) * 5) {
+        px = (kTickerSteps - 1) * 5;  // Boot lands on the hammer and sickle.
+      }
+      boot_step_ = px / 5;
+      ticker_shift_ = px % 5;
       BootStep();
       return false;
     }
@@ -2224,9 +2217,9 @@ void Editor::ticker_levels(volatile uint8_t* levels) {
   if (decay && !(tick & 3)) {
     flicker = 216 + Random::GetByte() % 40;  // New level every 64 ms.
   }
-  // Countdown: 8 LEDs worth of light (2048) down to 0 over the 5.67 s scroll.
+  // Countdown: 8 LEDs worth of light (2048) down to 0 over the 3.78 s scroll.
   uint16_t since = static_cast<uint16_t>(now) - ticker_start_;
-  int16_t remaining = 2048 - ((since > 5670 ? 5670 : since) * 3 >> 3);
+  int16_t remaining = 2048 - ((since > 3780 ? 3780 : since) * 9 >> 4);
   for (uint8_t i = 0; i < 8; ++i) {
     int16_t b;
     if (saver_) {
@@ -2284,11 +2277,10 @@ void Editor::BootStep() {
   }
   glyph_used_ = 0xff;
   PrintLines();
-  // Saver: 80 ms per pixel, a frame reloads up to 8 glyphs (9 bytes, 9 ms
-  // each). Boot: next frame as soon as this one loads. The hammer and sickle
-  // stays 1 s once landed.
+  // A frame reloads up to 8 glyphs (9 bytes, 9 ms each). The hammer and
+  // sickle stays 1 s once landed.
   popup_until_ = milliseconds() +
-      (boot_step_ == kTickerSteps - 1 && !shift ? 1000 : saver_ ? 80 : 54);
+      (boot_step_ == kTickerSteps - 1 && !shift ? 1000 : 72);
 }
 
 /* static */
