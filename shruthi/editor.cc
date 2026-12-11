@@ -1020,7 +1020,7 @@ void Editor::ShowPatchPopup(const prog_char* text) {
 /* static */
 void Editor::ShowAudition() {
   ShowPatchPopup(PSTR("AUDITION"));
-  popup_until_ += 3000;  // Outlasts the audition, which clears it.
+  popup_until_ += 1000;  // Outlasts the audition, which clears it.
 }
 
 /* static */

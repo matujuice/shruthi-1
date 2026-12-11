@@ -87,7 +87,7 @@ static const prog_char sysex_rx_header[] PROGMEM = {
   // Then:
   // * Command byte:
   // - 0x01: patch transfer
-  // - 0x02: audition: loads the patch, plays C3 for 3 s, then the kept edit
+  // - 0x02: audition: loads the patch, plays C3 for 1 s, then the kept edit
   //   buffer comes back by itself
   // - 0x11: patch transfer request
   // - 0x12: name list request (reply 0x12: last patch, then per slot 8 chars,
@@ -366,18 +366,18 @@ void Storage::SysExAcceptBuffer() {
   }
 
   switch (sysex_rx_command_[0]) {
-    case 0x02:  // Audition: play C3 for 3 s, then put the edit buffer back.
+    case 0x02:  // Audition: play C3 for 1 s, then put the edit buffer back.
       // A second one restarts the second and keeps the first kept buffer.
       // ponytail: shares the undo buffer with COMPARE; using COMPARE on the
       // unit during an audition loses the kept buffer.
       if (!audition_until_) {
         Backup(part.mutable_patch());
       }
-      // Bad data needs no guard: the restore 3 s later puts the kept one back.
+      // Bad data needs no guard: the restore 1 s later puts the kept one back.
       success = AcceptData(part.mutable_patch(), sysex_rx_buffer_);
       part.NoteOn(0, 60, 100);
       editor.ShowAudition();
-      audition_until_ = (uint16_t(milliseconds()) + 3000) | 1;
+      audition_until_ = (uint16_t(milliseconds()) + 1000) | 1;
       break;
 
     case 0x01:  // Patch transfer
