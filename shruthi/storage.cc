@@ -154,6 +154,7 @@ void Storage::WritePatch(uint16_t slot, uint8_t announce) {
 
 /* static */
 void Storage::LoadPatch(uint16_t slot) {
+  auditioning_ = 0;  // A slot load ends any audition left open.
   // Packed bytes sit at the end: unpacking forward never overwrites unread ones.
   const uint8_t* src = load_buffer_ + sizeof(load_buffer_) - kPackedPatchSize;
   LoadBytes<Patch>((uint8_t*)src, 0, kPackedPatchSize, slot);
