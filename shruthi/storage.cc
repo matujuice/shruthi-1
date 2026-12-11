@@ -376,6 +376,7 @@ void Storage::SysExAcceptBuffer() {
       success = AcceptData(part.mutable_patch(), sysex_rx_buffer_);
       if (success) {
         part.NoteOn(0, 60, 100);
+        editor.ShowAudition();
         audition_until_ = (uint16_t(milliseconds()) + 1000) | 1;
       }
       break;

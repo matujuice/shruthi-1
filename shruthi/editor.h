@@ -216,6 +216,8 @@ class Editor {
   static void ReloadPatch();
   // True when the popup blinks or times out (redraw).
   static bool PopupTick();
+  // SysEx audition: name + AUDITION, no slot number, until it ends.
+  static void ShowAudition();
 
   // Sends at most one changed custom glyph to the LCD CGRAM.
   static void UploadGlyphs();

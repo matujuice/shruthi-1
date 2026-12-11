@@ -1018,6 +1018,12 @@ void Editor::ShowPatchPopup(const prog_char* text) {
 }
 
 /* static */
+void Editor::ShowAudition() {
+  ShowPatchPopup(PSTR("AUDITION"));
+  popup_until_ += 1000;  // Outlasts the audition, which clears it.
+}
+
+/* static */
 bool Editor::PopupTick() {
   // Global settings auto-save 1 s after the last change (one EEPROM write per edit burst).
   if (sys_save_at_ && static_cast<int32_t>(milliseconds() - sys_save_at_) >= 0) {
@@ -1025,6 +1031,7 @@ bool Editor::PopupTick() {
     SaveSystemSettings();
   }
   if (Storage::AuditionTick()) {
+    popup_until_ = 0;  // Back to the page shown before.
     return true;
   }
   if (!popup_until_) {
