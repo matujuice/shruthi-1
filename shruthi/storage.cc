@@ -75,7 +75,7 @@ uint8_t Storage::num_accessible_banks_;
 uint8_t Storage::sysex_tx_checksum_;
 
 /* static */
-uint32_t Storage::audition_until_;
+uint16_t Storage::audition_until_;
 
 typedef Serial<MidiPort, 31250, DISABLED, POLLED> MidiOutput;
 
@@ -88,7 +88,7 @@ static const prog_char sysex_rx_header[] PROGMEM = {
   // * Command byte:
   // - 0x01: patch transfer
   // - 0x02: audition: loads the patch, plays C3 for 1 s, then the kept edit
-  //   buffer comes back by itself (0x03 ends it at once)
+  //   buffer comes back by itself
   // - 0x11: patch transfer request
   // - 0x12: name list request (reply 0x12: last patch, then per slot 8 chars,
   //   category, packed-bytes sum hi, lo)
@@ -155,7 +155,7 @@ void Storage::WritePatch(uint16_t slot, uint8_t announce) {
 /* static */
 bool Storage::AuditionTick() {
   if (!audition_until_ ||
-      static_cast<int32_t>(milliseconds() - audition_until_) < 0) {
+      static_cast<int16_t>(milliseconds() - audition_until_) < 0) {
     return false;
   }
   audition_until_ = 0;
@@ -328,7 +328,6 @@ void Storage::SysExParseCommand() {
       sysex_rx_expected_size_ = StorageConfiguration<Patch>::size;
       break;
 
-    case 0x03:  // End audition
     case 0x11:  // Patch request
     case 0x12:  // Name list request
       sysex_rx_expected_size_ = 0;
@@ -377,19 +376,12 @@ void Storage::SysExAcceptBuffer() {
       success = AcceptData(part.mutable_patch(), sysex_rx_buffer_);
       if (success) {
         part.NoteOn(0, 60, 100);
-        audition_until_ = (milliseconds() + 1000) | 1;
+        audition_until_ = (uint16_t(milliseconds()) + 1000) | 1;
       }
       break;
 
     case 0x01:  // Patch transfer
       success = AcceptData(part.mutable_patch(), sysex_rx_buffer_);
-      break;
-
-    case 0x03:  // End the audition now (on the next UI tick).
-      if (audition_until_) {
-        audition_until_ = milliseconds() | 1;
-      }
-      success = 1;
       break;
 
     case 0x11:

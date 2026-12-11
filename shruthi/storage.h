@@ -168,7 +168,7 @@ class Storage {
   static void SysExEnd();
   static void SysExNames();
   static uint8_t sysex_tx_checksum_;
-  static uint32_t audition_until_;  // 0 = no audition.
+  static uint16_t audition_until_;  // 0 = no audition.
   static uint8_t undo_buffer_[PATCH_SIZE];
   static uint8_t load_buffer_[sizeof(Patch)];
   static uint8_t sysex_rx_buffer_[129];
