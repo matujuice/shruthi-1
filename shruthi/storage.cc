@@ -75,7 +75,7 @@ uint8_t Storage::num_accessible_banks_;
 uint8_t Storage::sysex_tx_checksum_;
 
 /* static */
-uint8_t Storage::auditioning_;
+uint32_t Storage::audition_until_;
 
 typedef Serial<MidiPort, 31250, DISABLED, POLLED> MidiOutput;
 
@@ -87,8 +87,8 @@ static const prog_char sysex_rx_header[] PROGMEM = {
   // Then:
   // * Command byte:
   // - 0x01: patch transfer
-  // - 0x02: audition: like 0x01, the edit buffer is kept aside first
-  // - 0x03: end audition: the kept edit buffer is put back
+  // - 0x02: audition: loads the patch, plays C3 for 1 s, then the kept edit
+  //   buffer comes back by itself (0x03 ends it at once)
   // - 0x11: patch transfer request
   // - 0x12: name list request (reply 0x12: last patch, then per slot 8 chars,
   //   category, packed-bytes sum hi, lo)
@@ -153,8 +153,22 @@ void Storage::WritePatch(uint16_t slot, uint8_t announce) {
 }
 
 /* static */
+bool Storage::AuditionTick() {
+  if (!audition_until_ ||
+      static_cast<int32_t>(milliseconds() - audition_until_) < 0) {
+    return false;
+  }
+  audition_until_ = 0;
+  part.AllSoundOff();
+  part.mutable_voice()->Kill();  // No release tail.
+  Restore(part.mutable_patch());
+  part.Touch();
+  return true;  // Redraw.
+}
+
+/* static */
 void Storage::LoadPatch(uint16_t slot) {
-  auditioning_ = 0;  // A slot load ends any audition left open.
+  audition_until_ = 0;  // A slot load ends any audition left open.
   // Packed bytes sit at the end: unpacking forward never overwrites unread ones.
   const uint8_t* src = load_buffer_ + sizeof(load_buffer_) - kPackedPatchSize;
   LoadBytes<Patch>((uint8_t*)src, 0, kPackedPatchSize, slot);
@@ -353,23 +367,27 @@ void Storage::SysExAcceptBuffer() {
   }
 
   switch (sysex_rx_command_[0]) {
-    case 0x02:  // Audition: a second one keeps the first kept buffer.
+    case 0x02:  // Audition: play C3 for 1 s, then put the edit buffer back.
+      // A second one restarts the second and keeps the first kept buffer.
       // ponytail: shares the undo buffer with COMPARE; using COMPARE on the
       // unit during an audition loses the kept buffer.
-      if (!auditioning_) {
+      if (!audition_until_) {
         Backup(part.mutable_patch());
-        auditioning_ = 1;
       }
-      // Fall through.
+      success = AcceptData(part.mutable_patch(), sysex_rx_buffer_);
+      if (success) {
+        part.NoteOn(0, 60, 100);
+        audition_until_ = (milliseconds() + 1000) | 1;
+      }
+      break;
+
     case 0x01:  // Patch transfer
       success = AcceptData(part.mutable_patch(), sysex_rx_buffer_);
       break;
 
-    case 0x03:
-      if (auditioning_) {
-        Restore(part.mutable_patch());
-        part.Touch();
-        auditioning_ = 0;
+    case 0x03:  // End the audition now (on the next UI tick).
+      if (audition_until_) {
+        audition_until_ = milliseconds() | 1;
       }
       success = 1;
       break;

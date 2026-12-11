@@ -1024,6 +1024,9 @@ bool Editor::PopupTick() {
     sys_save_at_ = 0;
     SaveSystemSettings();
   }
+  if (Storage::AuditionTick()) {
+    return true;
+  }
   if (!popup_until_) {
     // Save page: the selected number or OK blinks, faster while edited.
     uint8_t hidden = current_page_ == PAGE_LOAD_SAVE &&
