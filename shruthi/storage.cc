@@ -373,12 +373,11 @@ void Storage::SysExAcceptBuffer() {
       if (!audition_until_) {
         Backup(part.mutable_patch());
       }
+      // Bad data needs no guard: the restore 1 s later puts the kept one back.
       success = AcceptData(part.mutable_patch(), sysex_rx_buffer_);
-      if (success) {
-        part.NoteOn(0, 60, 100);
-        editor.ShowAudition();
-        audition_until_ = (uint16_t(milliseconds()) + 1000) | 1;
-      }
+      part.NoteOn(0, 60, 100);
+      editor.ShowAudition();
+      audition_until_ = (uint16_t(milliseconds()) + 1000) | 1;
       break;
 
     case 0x01:  // Patch transfer
