@@ -108,7 +108,7 @@ class Storage {
     AcceptData(ptr, undo_buffer_ + StorageConfiguration<T>::undo_buffer_offset);
   }
 
-  static void WritePatch(uint16_t slot);
+  static void WritePatch(uint16_t slot, uint8_t announce = 1);
   static void LoadPatch(uint16_t slot);
   static uint8_t LoadPatchName(uint8_t* destination, uint16_t slot);
 
@@ -162,6 +162,12 @@ class Storage {
       uint8_t command,
       uint8_t argument,
       uint8_t size);
+  static void SysExBegin(uint8_t command, uint8_t argument);
+  static void SysExWrite(const uint8_t* data, uint8_t size);
+  static void SysExEnd();
+  static void SysExNames();
+  static uint8_t sysex_tx_checksum_;
+  static uint8_t auditioning_;
   static uint8_t undo_buffer_[PATCH_SIZE];
   static uint8_t load_buffer_[sizeof(Patch)];
   static uint8_t sysex_rx_buffer_[129];

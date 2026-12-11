@@ -71,6 +71,14 @@ uint8_t Storage::sysex_rx_command_[2];
 /* static */
 uint8_t Storage::num_accessible_banks_;
 
+/* static */
+uint8_t Storage::sysex_tx_checksum_;
+
+/* static */
+uint8_t Storage::auditioning_;
+
+typedef Serial<MidiPort, 31250, DISABLED, POLLED> MidiOutput;
+
 
 static const prog_char sysex_rx_header[] PROGMEM = {
   0xf0,  // <SysEx>
@@ -79,11 +87,13 @@ static const prog_char sysex_rx_header[] PROGMEM = {
   // Then:
   // * Command byte:
   // - 0x01: patch transfer
-  // - 0x02: sequence transfer
+  // - 0x02: audition: like 0x01, the edit buffer is kept aside first
+  // - 0x03: end audition: the kept edit buffer is put back
   // - 0x11: patch transfer request
-  // - 0x12: sequence transfer request
-  // - 0x21: patch write request
-  // - 0x22: sequence write request
+  // - 0x12: name list request (reply 0x12: last patch, then per slot 8 chars,
+  //   category, packed-bytes sum hi, lo)
+  // - 0x23 (sent): patch saved on the unit: slot hi, slot lo, patch
+  // - 0x21: patch write request (reply 0x22: slot hi, slot lo, 1 = verified)
   // - 0x4n: big dump, n-th 16kb of addressable space
   // * Argument byte:
   // Not used for 0x01-0x22, but used for block numbering for 0x4n.
@@ -109,7 +119,7 @@ static const prog_uint8_t kPatchBits[PATCH_SIZE] PROGMEM = {
 static const uint8_t kPackedPatchSize = StorageConfiguration<Patch>::packed_size;
 
 /* static */
-void Storage::WritePatch(uint16_t slot) {
+void Storage::WritePatch(uint16_t slot, uint8_t announce) {
   Patch* patch = part.mutable_patch();
   patch->PrepareForWrite();
   const uint8_t* src = patch->saved_data();
@@ -132,6 +142,13 @@ void Storage::WritePatch(uint16_t slot) {
     eeprom_write_block(load_buffer_, a, kPackedPatchSize);
   } else {
     WriteExternal(load_buffer_, (uint16_t)(a), kPackedPatchSize);
+  }
+  if (announce) {  // Saved on the unit: 0x23, slot hi, lo, then the patch.
+    uint8_t s[2] = { uint8_t(slot >> 8), uint8_t(slot) };
+    SysExBegin(0x23, 0);
+    SysExWrite(s, 2);
+    SysExWrite(src, PATCH_SIZE);
+    SysExEnd();
   }
 }
 
@@ -182,12 +199,8 @@ uint8_t Storage::LoadPatchName(uint8_t* destination, uint16_t slot) {
 }
 
 /* static */
-void Storage::SysExDumpBuffer(
-    uint8_t* data,
-    uint8_t command,
-    uint8_t argument,
-    uint8_t size) {
-  Serial<MidiPort, 31250, DISABLED, POLLED> midi_output;
+void Storage::SysExBegin(uint8_t command, uint8_t argument) {
+  MidiOutput midi_output;
   midi_dispatcher.Flush();
   // Outputs the SysEx header.
   for (uint8_t i = 0; i < sizeof(sysex_rx_header); ++i) {
@@ -195,18 +208,60 @@ void Storage::SysExDumpBuffer(
   }
   midi_output.Write(command);
   midi_output.Write(argument);
+  sysex_tx_checksum_ = 0;
+}
 
-  uint8_t checksum = 0;
+/* static */
+void Storage::SysExWrite(const uint8_t* data, uint8_t size) {
+  MidiOutput midi_output;
   for (uint8_t i = 0; i < size; ++i) {
-    checksum += data[i];
+    sysex_tx_checksum_ += data[i];
     midi_output.Write(U8ShiftRight4(data[i]));
     midi_output.Write(data[i] & 0x0f);
   }
+}
 
-  midi_output.Write(U8ShiftRight4(checksum));
-  midi_output.Write(checksum & 0x0f);
-
+/* static */
+void Storage::SysExEnd() {
+  MidiOutput midi_output;
+  midi_output.Write(U8ShiftRight4(sysex_tx_checksum_));
+  midi_output.Write(sysex_tx_checksum_ & 0x0f);
   midi_output.Write(0xf7);  // </SysEx>
+}
+
+/* static */
+void Storage::SysExDumpBuffer(
+    uint8_t* data,
+    uint8_t command,
+    uint8_t argument,
+    uint8_t size) {
+  SysExBegin(command, argument);
+  SysExWrite(data, size);
+  SysExEnd();
+}
+
+/* static */
+void Storage::SysExNames() {
+  // One message: last patch (hi, lo), then per slot 8 chars, category and
+  // the sum mod 65536 of its 66 packed bytes (hi, lo).
+  uint8_t b[kPatchNameSize + 3];
+  uint16_t last = part.system_settings().last_patch;
+  b[0] = last >> 8;
+  b[1] = last;
+  SysExBegin(0x12, 0);
+  SysExWrite(b, 2);
+  for (uint16_t slot = 0; slot < size<Patch>(); ++slot) {
+    b[kPatchNameSize] = LoadPatchName(b, slot);
+    LoadBytes<Patch>(load_buffer_, 0, kPackedPatchSize, slot);
+    uint16_t sum = 0;
+    for (uint8_t i = 0; i < kPackedPatchSize; ++i) {
+      sum += load_buffer_[i];
+    }
+    b[kPatchNameSize + 1] = sum >> 8;
+    b[kPatchNameSize + 2] = sum;
+    SysExWrite(b, sizeof(b));
+  }
+  SysExEnd();
 }
 
 /* static */
@@ -254,10 +309,13 @@ void Storage::SysExParseCommand() {
   sysex_rx_destination_ = sysex_rx_buffer_;
   switch (sysex_rx_command_[0]) {
     case 0x01:  // Patch transfer
+    case 0x02:  // Audition
       sysex_rx_expected_size_ = StorageConfiguration<Patch>::size;
       break;
 
+    case 0x03:  // End audition
     case 0x11:  // Patch request
+    case 0x12:  // Name list request
       sysex_rx_expected_size_ = 0;
       break;
 
@@ -294,12 +352,33 @@ void Storage::SysExAcceptBuffer() {
   }
 
   switch (sysex_rx_command_[0]) {
+    case 0x02:  // Audition: a second one keeps the first kept buffer.
+      // ponytail: shares the undo buffer with COMPARE; using COMPARE on the
+      // unit during an audition loses the kept buffer.
+      if (!auditioning_) {
+        Backup(part.mutable_patch());
+        auditioning_ = 1;
+      }
+      // Fall through.
     case 0x01:  // Patch transfer
       success = AcceptData(part.mutable_patch(), sysex_rx_buffer_);
       break;
 
+    case 0x03:
+      if (auditioning_) {
+        Restore(part.mutable_patch());
+        part.Touch();
+        auditioning_ = 0;
+      }
+      success = 1;
+      break;
+
     case 0x11:
       Storage::SysExDump(part.mutable_patch());
+      break;
+
+    case 0x12:
+      SysExNames();
       break;
 
     case 0x21:
@@ -307,8 +386,12 @@ void Storage::SysExAcceptBuffer() {
         uint16_t slot = (sysex_rx_buffer_[0] << 8) | sysex_rx_buffer_[1];
         success = slot < size<Patch>();  // Else the address wraps onto another bank.
         if (success) {
-          WritePatch(slot);
+          WritePatch(slot, 0);  // Leaves the packed bytes in load_buffer_.
+          LoadBytes<Patch>(sysex_rx_buffer_ + 2, 0, kPackedPatchSize, slot);
+          success = !memcmp(sysex_rx_buffer_ + 2, load_buffer_, kPackedPatchSize);
         }
+        sysex_rx_buffer_[2] = success;
+        SysExDumpBuffer(sysex_rx_buffer_, 0x22, 0, 3);
       }
       break;
 
