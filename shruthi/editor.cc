@@ -2196,66 +2196,22 @@ void Editor::DisplaySplashScreen() {
   ToggleLoadSaveAction();
 }
 
-// "СССР ПОЕХАЛИ ПРОЛЕТАРИИ ВСЕХ СТРАН СОЕДИНЯЙТЕСЬ" (USSR, Gagarin's
-// "let's go!", "workers of the world, unite!") in Russian Morse, 1 bit per
-// unit, each word followed by a word gap.
-static const prog_uint8_t morse_cccp[] PROGMEM = {
-  0xa8, 0xa8, 0xa8, 0xba, 0x02, 0xee, 0x8e, 0xee, 0x22, 0xa8, 0xb8, 0xba,
-  0x8a, 0x02, 0xee, 0x8b, 0xa3, 0xbb, 0x8b, 0xa8, 0x8e, 0x2e, 0x2e, 0x8a,
-  0x28, 0x0b, 0xb8, 0xa8, 0x8a, 0xa0, 0x2a, 0x38, 0xba, 0x2e, 0x3a, 0x02,
-  0xa3, 0xbb, 0x88, 0xea, 0x28, 0xe8, 0xba, 0xe2, 0xee, 0xe3, 0x88, 0xa8,
-  0xea, 0xe0, 0x00 };
-
 /* static */
 void Editor::ticker_levels(volatile uint8_t* levels) {
   // Boot: a Vostok countdown, the 8 LEDs going out right to left over the
   // scroll, then a launch flare fading over the hammer and sickle.
-  // Saver: Sputnik, a dot bouncing over the 6 red LEDs with a slight flicker
-  // and a fading tail, while the 2 green ones key CCCP in Morse.
-  static uint8_t glow[8];
-  static uint8_t last_tick;
+  // Saver: LEDs off.
   uint32_t now = milliseconds();
-  uint8_t tick = now >> 4;
-  bool decay = tick != last_tick;  // Tail: -1/16 every 16 ms.
-  last_tick = tick;
   bool launch = boot_step_ == kTickerSteps - 1;
   int32_t left = popup_until_ - now;
   uint16_t elapsed = (launch ? 2000 : 180) - (left < 0 ? 0 : left);
-  uint16_t t = now & 4095;
-  uint8_t u = (t & 2048 ? 4095 - t : t) >> 3;  // 0..255..0 every 4 s.
-  uint8_t eased = u < 128 ? U8U8Mul(u, u) >> 7 :
-      255 - (U8U8Mul(255 - u, 255 - u) >> 7);  // Slows at the ends.
-  int16_t position = U8U8Mul(eased, 5);  // Red LED i sits at i * 255.
-  uint16_t unit = static_cast<uint16_t>(now >> 7) % (sizeof(morse_cccp) * 8);  // 128 ms units.
-  bool key = pgm_read_byte(morse_cccp + (unit >> 3)) & (0x80 >> (unit & 7));
-  static uint8_t flicker = 255;
-  if (decay && !(tick & 3)) {
-    flicker = 216 + Random::GetByte() % 40;  // New level every 64 ms.
-  }
   // Countdown: 8 LEDs worth of light (2048) down to 0 over 21 x 180 ms.
   int16_t remaining = 2048 -
       (static_cast<uint16_t>(boot_step_ * 180 + elapsed) * 17U >> 5);
   for (uint8_t i = 0; i < 8; ++i) {
     int16_t b;
-    if (saver_ && i >= 6) {
-      if (decay) {
-        glow[i] = (glow[i] + (key ? 255 : 0)) >> 1;  // Soft edges, ~50 ms.
-      }
-      b = glow[i];
-    } else if (saver_) {
-      int16_t d = position - i * 255;
-      if (d < 0) {
-        d = -d;
-      }
-      uint8_t dot = d < 255 ? 255 - d : 0;
-      if (decay) {
-        glow[i] -= glow[i] >> 4;
-      }
-      if (dot > glow[i]) {
-        glow[i] = dot;
-      }
-      // Flicker scales the whole comet, so the dot stays its brightest part.
-      b = U8U8MulShift8(glow[i], flicker);
+    if (saver_) {
+      b = 0;
     } else if (launch) {
       // Flare 100 ms in, once the symbol has landed; fades by the end.
       int16_t e = elapsed - 100;
@@ -2265,8 +2221,7 @@ void Editor::ticker_levels(volatile uint8_t* levels) {
       b = remaining - i * 256;
       b = b < 0 ? 0 : b > 255 ? 255 : b;
     }
-    // Squared for a softer fade. Boot idles at the lowest PWM step; the saver
-    // lets LEDs far from the dot's tail go fully off.
+    // Squared for a softer fade. Boot idles at the lowest PWM step.
     levels[i] = !saver_ + U8U8MulShift8(U8U8MulShift8(b, b), 254);
   }
 }
