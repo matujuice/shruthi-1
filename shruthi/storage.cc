@@ -73,6 +73,8 @@ uint8_t Storage::num_accessible_banks_;
 
 /* static */
 uint8_t Storage::sysex_tx_checksum_;
+uint8_t Storage::sysex_tx_command_;
+uint32_t Storage::sysex_tx_end_;
 
 /* static */
 uint16_t Storage::audition_until_;
@@ -224,6 +226,7 @@ void Storage::SysExBegin(uint8_t command, uint8_t argument) {
   midi_output.Write(command);
   midi_output.Write(argument);
   sysex_tx_checksum_ = 0;
+  sysex_tx_command_ = command;
 }
 
 /* static */
@@ -242,6 +245,7 @@ void Storage::SysExEnd() {
   midi_output.Write(U8ShiftRight4(sysex_tx_checksum_));
   midi_output.Write(sysex_tx_checksum_ & 0x0f);
   midi_output.Write(0xf7);  // </SysEx>
+  sysex_tx_end_ = milliseconds();
 }
 
 /* static */
@@ -315,6 +319,7 @@ void Storage::SysExBulkDump() {
     Delay(delay);
   }
   ui.EndProgressBar();
+  sysex_tx_end_ = milliseconds();  // The echo is read only after the last Delay.
 }
 
 /* static */
@@ -469,6 +474,16 @@ void Storage::SysExReceive(uint8_t sysex_rx_byte) {
       break;
 
     case RECEIVING_COMMAND:
+      // Echo guard: a MIDI loop sends our own dump straight back (echoed
+      // 0x40 blocks rewrite the EEPROM, an echoed 0x12 loops). Drop our last
+      // command (any 0x4x after a 0x4x) if it starts within 50 ms of our send.
+      if (!sysex_rx_bytes_received_ &&
+          (sysex_rx_byte == sysex_tx_command_ ||
+           (sysex_rx_byte & sysex_tx_command_ & 0x40)) &&
+          milliseconds() - sysex_tx_end_ < 50) {
+        sysex_rx_state_ = RECEPTION_ERROR;
+        break;
+      }
       sysex_rx_command_[sysex_rx_bytes_received_++] = sysex_rx_byte;
       if (sysex_rx_bytes_received_ == 2) {
         SysExParseCommand();

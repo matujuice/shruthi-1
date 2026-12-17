@@ -140,13 +140,8 @@ class MidiDispatcher : public midi::MidiDevice {
       uint8_t data_size,
       uint8_t accepted_channel) { }  // MIDI out is off or soft thru only.
   
-  static void RawByte(uint8_t byte) {
-    // Report that some data has been received. The MIDI Out filter might
-    // propagate it directly to the output if "Soft Thru" is enabled.
-    if (mode() == MIDI_OUT_SOFT_THRU) {
-      OutputBuffer::Overwrite(byte);
-    }
-  }
+  // No soft thru: with the out cable back on the same interface it loops.
+  static void RawByte(uint8_t byte) { }
   
   static uint8_t readable() {
     return OutputBuffer::readable();
@@ -174,8 +169,6 @@ class MidiDispatcher : public midi::MidiDevice {
   static void ProcessSysEx(uint8_t byte) {
     Storage::SysExReceive(byte);
   }
-  
-  static uint8_t mode() { return part.system_settings().midi_out_mode; }
   
   static uint8_t current_bank_;
   static uint8_t running_status_;
