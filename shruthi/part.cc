@@ -75,7 +75,9 @@ void Part::Init() {
     ResetSystemSettings();
     system_settings_.EepromSave();
   }
-  system_settings_.midi_out_mode = MIDI_OUT_OFF;  // No thru: it loops.
+  if (system_settings_.midi_out_mode > MIDI_OUT_SOFT_THRU) {
+    system_settings_.midi_out_mode = MIDI_OUT_SOFT_THRU;  // Old ctrl/full/chain.
+  }
   Reset();
   pressed_keys_.Init();
   mono_allocator_.Init();

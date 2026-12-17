@@ -79,6 +79,10 @@ struct MidiDevice {
   static void Reset() { }
 
   static uint8_t CheckChannel(uint8_t channel) { return 1; }
+  // Return 1 to drop a message (not dispatched).
+  static uint8_t Thru(uint8_t status, uint8_t* data, uint8_t data_size) {
+    return 0;
+  }
   static void RawByte(uint8_t byte) { }
   static void RawMidiData(
       uint8_t status,
@@ -174,6 +178,9 @@ template<typename Device>
 void MidiStreamParser<Device>::MessageReceived(uint8_t status) {
   if (!status) {
     Device::BozoByte(data_[0]);
+  }
+  if (Device::Thru(status, data_, data_size_)) {
+    return;
   }
 
   uint8_t hi = status & 0xf0;

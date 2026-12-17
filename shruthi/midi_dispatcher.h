@@ -140,8 +140,7 @@ class MidiDispatcher : public midi::MidiDevice {
       uint8_t data_size,
       uint8_t accepted_channel) { }  // MIDI out is off or soft thru only.
   
-  // No soft thru: with the out cable back on the same interface it loops.
-  static void RawByte(uint8_t byte) { }
+  static uint8_t Thru(uint8_t status, uint8_t* data, uint8_t data_size);
   
   static uint8_t readable() {
     return OutputBuffer::readable();
@@ -169,6 +168,10 @@ class MidiDispatcher : public midi::MidiDevice {
   static void ProcessSysEx(uint8_t byte) {
     Storage::SysExReceive(byte);
   }
+  
+  static uint8_t sent_[8][3];  // Last messages sent by Thru.
+  static uint8_t sent_time_[8];  // Low byte of milliseconds().
+  static uint8_t sent_ptr_;
   
   static uint8_t current_bank_;
   static uint8_t running_status_;
