@@ -245,9 +245,6 @@ PROGMEM const prog_char* const string_table[] = {
   str_res_pop,
 };
 
-const prog_uint16_t lut_res_lfo_increments[] PROGMEM = {  // Unused: LFO rate comes from Part::UpdateLfoRate.
-       0,
-};
 const prog_uint16_t lut_res_env_portamento_increments[] PROGMEM = {
    65535,  18904,  16417,  14306,  12507,  10968,   9647,   8509,
     7525,   6672,   5931,   5285,   4719,   4224,   3788,   3405,
@@ -290,7 +287,6 @@ const prog_uint16_t lut_res_fm_frequency_ratios[] PROGMEM = {
 
 
 PROGMEM const prog_uint16_t* const lookup_table_table[] = {
-  lut_res_lfo_increments,
   lut_res_env_portamento_increments,
   lut_res_oscillator_increments,
   lut_res_fm_frequency_ratios,
@@ -3134,15 +3130,9 @@ const prog_uint8_t wav_res_wavetables[] PROGMEM = {
      126,    126,    126,      3,      0,      0,      0,      0,
        0,      0,      0,      0,
 };
-const prog_uint8_t wav_res_version[] PROGMEM = {
-       1,      0,
-};
 
 
 const prog_uint8_t* const waveform_table[] = {
-  wav_res_formant_sine,
-  wav_res_formant_square,
-  wav_res_sine,
   wav_res_bandlimited_square_0,
   wav_res_bandlimited_square_1,
   wav_res_bandlimited_square_2,
@@ -3164,13 +3154,6 @@ const prog_uint8_t* const waveform_table[] = {
   wav_res_bandlimited_triangle_4,
   wav_res_bandlimited_triangle_5,
   wav_res_sine,
-  wav_res_vowel_data,
-  wav_res_distortion,
-  wav_res_env_expo,
-  wav_res_sine,  // was ssm2164_linearization (unused)
-  wav_res_waves,
-  wav_res_wavetables,
-  wav_res_version,
 };
 
 
