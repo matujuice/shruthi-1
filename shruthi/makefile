@@ -30,4 +30,4 @@ include avrlib/makefile.mk
 include $(DEP_FILE)
 
 # UI-side files only: no inlining of small functions (smaller); audio files keep it (speed).
-$(patsubst %,$(BUILD_DIR)%.o,editor storage ui parameter system_settings patch midi_dispatcher): EXTRA_DEFINES += -fno-inline-small-functions
+$(patsubst %,$(BUILD_DIR)%.o,editor storage ui parameter system_settings): EXTRA_DEFINES += -fno-inline-small-functions
