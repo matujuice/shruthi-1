@@ -108,14 +108,14 @@ static const prog_uint8_t page_parameters[][4] PROGMEM = {
   { 24, 25, 26, 27 },  // LFO 1
   { 28, 29, 30, 31 },  // LFO 2
   { 8, 9, 0xff, 0xff },  // OPERATOR
-  { 63, 64, 65, 0xff },  // POLIVOKS
-  { 70, 71, 72, 74 },  // FX
-  { 46, 47, 45, 73 },  // VOICE (octave is global: SYS MIDI)
+  { 60, 61, 62, 0xff },  // POLIVOKS
+  { 67, 68, 69, 71 },  // FX
+  { 46, 47, 45, 70 },  // VOICE (octave is global: SYS MIDI)
   { 32, 33, 34, 35 },  // MATRIX
-  { 58, 59, 60, 61 },  // MATH
+  { 55, 56, 57, 58 },  // MATH
   { 48, 49, 50, 44 },  // SYS MIDI (octave stays global)
-  { 52, 53, 0xff, 0xff },  // SYS DISPLAY (filter board fixed: PVK)
-  { 66, 67, 68, 69 },  // SYS PERF: preset-page knob targets
+  { 51, 52, 0xff, 0xff },  // SYS DISPLAY (filter board fixed: PVK)
+  { 63, 64, 65, 66 },  // SYS PERF: preset-page knob targets
 };
 
 static const prog_char page_labels[] PROGMEM =
@@ -326,8 +326,8 @@ static const prog_char long_f1[] PROGMEM =
   "highpass\0";
 // Top-row names that replace the stock long names.
 static const prog_uint8_t long_name_ids[] PROGMEM = {
-  0, 4, 3, 8, 24, 28, 27, 31, 32, 33, 34, 50, 55, 58, 59, 60, 61, 63, 64, 65, 45,
-  70, 71, 73, 74
+  0, 4, 3, 8, 24, 28, 27, 31, 32, 33, 34, 50, 55, 56, 57, 58, 60, 61, 62, 45,
+  67, 68, 70, 71
 };
 static const prog_char long_names[] PROGMEM =
   "osc1\0"
@@ -342,7 +342,6 @@ static const prog_char long_names[] PROGMEM =
   "source\0"
   "dest\0"
   "midi out\0"
-  "startup\0"
   "op\0"
   "in 1\0"
   "in 2\0"
@@ -1294,7 +1293,7 @@ uint8_t Editor::ToolKnob(uint8_t k) {
 void Editor::RandomizePage() {
   for (uint8_t k = 0; k < 4; ++k) {
     uint8_t id = ToolKnob(k);
-    if (id != 0xff && id != 73) {  // Never the patch volume.
+    if (id != 0xff && id != 70) {  // Never the patch volume.
       const Parameter& p = parameter_manager.parameter(id);
       SetParameterValue(id, p.offset, p.RandomValue());
     }
@@ -1824,7 +1823,7 @@ void Editor::NameValue(uint8_t id, char* row, bool wide) {
   memset(text, 0, sizeof(text));
   uint8_t value = GetParameterValue(p.offset);
   const prog_char* values = LongValues(p.unit);
-  if (id >= 66 && id <= 69) {
+  if (id >= 63 && id <= 66) {
     PerfLabel(value, text, true);
   } else if (p.unit == UNIT_LFO_WAVEFORM && value > LFO_WAVEFORM_WAVE_16) {
     strcpy_P(text, value == LFO_WAVEFORM_EXP ? PSTR("exp ramp") : PSTR("smooth"));
@@ -1854,10 +1853,10 @@ void Editor::NameValue(uint8_t id, char* row, bool wide) {
   while (n < sizeof(long_name_ids) && pgm_read_byte(long_name_ids + n) != id) {
     ++n;
   }
-  if (id >= 66 && id <= 69) {
+  if (id >= 63 && id <= 66) {
     strcpy_P(row, PSTR("knob "));
-    row[5] = '1' + id - 66;
-  } else if (id == 72) {
+    row[5] = '1' + id - 63;
+  } else if (id == 69) {
     CopyNth(fx_param_names, part.patch().extra_data_[1], row);
   } else if (n < sizeof(long_name_ids)) {
     CopyNth(long_names, n, row);

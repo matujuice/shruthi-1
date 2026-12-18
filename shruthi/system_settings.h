@@ -50,18 +50,6 @@ class SystemSettings {
 
 void EepromUpdate(uint8_t* address, const uint8_t* data, uint8_t size);
 
-enum FilterBoard {
-  FILTER_BOARD_LPF,
-  FILTER_BOARD_SSM,
-  FILTER_BOARD_SVF,
-  FILTER_BOARD_DSP,
-  FILTER_BOARD_PVK,
-  FILTER_BOARD_4PM,
-  FILTER_BOARD_DLY,
-  FILTER_BOARD_SP,
-  FILTER_BOARD_LAST
-};
-
 enum ProgrammerMode {
   PROGRAMMER_NONE,
   PROGRAMMER_FCD,

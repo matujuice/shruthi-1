@@ -137,26 +137,12 @@ static const prog_uint16_t units_definitions[UNIT_LAST]
   0,               // UNIT_INDEX
   STR_RES_LFO_1,   // UNIT_MODULATION_SOURCE
   STR_RES_PWM1,  // UNIT_MODULATION_DESTINATION
-  0,               // UNIT_ARPEGGIO_DIRECTION
-  0,               // UNIT_RAGA (unused)
-  0,               // UNIT_TEMPO_WITH_EXTERNAL_CLOCK
   STR_RES__OFF,    // UNIT_MIDI_MODE
-  0,               // UNIT_SEQUENCER_MODE
-  0,               // UNIT_SEQUENCER_DIVISION
-  0,               // UNIT_GROOVE_TEMPLATE
-  0,               // UNIT_ARPEGGIO_PATTERN
   STR_RES_FREE,    // UNIT_LFO_RETRIGGER_MODE
-  0,               // UNIT_START_PAGE (unused)
   0,               // UNIT_PAUSE
-  STR_RES__LPF,    // UNIT_FILTER_BOARD
   STR_RES_LPF,     // UNIT_FILTER_1_MODE
-  STR_RES_SLP,     // UNIT_FILTER_2_MODE
   STR_RES___OFF,   // UNIT_CV_OPERATOR
   STR_RES_DISTRT,  // UNIT_FX_PROGRAM
-  STR_RES_LGF,     // UNIT_FILTER_FX_MODE
-  STR_RES_LP4,     // UNIT_FILTER_4P_MODE
-  STR_RES_LIQUID,  // UNIT_FILTER_4P_FLAVOUR
-  STR_RES_LP,      // UNIT_FILTER_SP_MODE
 };  // UNIT_LAST
 
 void Parameter::PrintValue(uint8_t value, char* buffer, uint8_t width) const {
@@ -517,144 +503,126 @@ static const prog_Parameter parameters[kNumParameters] PROGMEM = {
     STR_RES_MIDI_OUT, STR_RES_MIDI_OUT }, 
 
   // 51
-  { PRM_SYS_MIDI_OUT_MODE,
-    UNIT_MIDI_MODE,
-    MIDI_OUT_OFF, MIDI_OUT_SOFT_THRU,
-    STR_RES_MIDI_OUT, STR_RES_MIDI_OUT },
-
-  // 52
   { PRM_SYS_DISPLAY_DELAY,
     UNIT_PAUSE,
     0, 31,
     STR_RES_PAUSE, STR_RES_PAUSE }, 
 
-  // 53
+  // 52
   { PRM_SYS_DISPLAY_SNAP,
     UNIT_BOOLEAN,
     0, 1,
     STR_RES_SNAP, STR_RES_SNAP }, 
 
-  // 54
-  { PRM_SYS_EXPANSION_FILTER_BOARD,
-    UNIT_FILTER_BOARD,
-    FILTER_BOARD_LPF, FILTER_BOARD_LAST - 1,
-    STR_RES_FILTER, STR_RES_FILTER }, 
-
-  // 55 (was start page: always splash now, id kept)
-  { PRM_SYS_START_PAGE,
-    UNIT_UINT8,
-    0, 0,
-    STR_RES_PAUSE, STR_RES_PAUSE }, 
-
-  // 56
+  // 53
   { PRM_SEQ_PATTERN_ROTATION,
     UNIT_UINT8,
     0, 15,
     STR_RES_START, STR_RES_START }, 
 
-  // 57
+  // 54
   { PRM_SEQ_PATTERN_SIZE,
     UNIT_UINT8,
     1, 16,
     STR_RES_LENGTH, STR_RES_LENGTH }, 
 
-  // 58
+  // 55
   { PRM_OP_ROW,
     UNIT_INDEX,
     0, 1,
     STR_RES_OP_, STR_RES_OPERATOR }, 
 
-  // 59
+  // 56
   { PRM_OP_OP1,
     UNIT_MODULATION_SOURCE,
     0, kNumModulationSources - 1,
     STR_RES_IN1, STR_RES_IN1 }, 
 
-  // 60,
+  // 57,
   { PRM_OP_OP2,
     UNIT_MODULATION_SOURCE,
     0, kNumModulationSources - 1,
     STR_RES_IN2, STR_RES_IN2 }, 
 
-  // 61
+  // 58
   { PRM_OP_OPERATOR,
     UNIT_CV_OPERATOR,
     OP_CV_NONE, OP_CV_LAST - 1,
     STR_RES_OUT, STR_RES_OUT }, 
 
-  // 62
+  // 59
   { PRM_FILTER_CUTOFF,
     UNIT_RAW_UINT8,
     0, 127,
     STR_RES_CUT, STR_RES_CUTOFF }, 
 
-  // 63
+  // 60
   { PRM_PV_MODE,
     UNIT_FILTER_1_MODE,
     FILTER_MODE_LP, FILTER_MODE_BP,
     STR_RES_MODE, STR_RES_MODE }, 
 
-  // 64
+  // 61
   { PRM_PV_OVERDRIVE,
     UNIT_BOOLEAN,
     0, 1,
     STR_RES_OVERDRIVE, STR_RES_OVERDRIVE }, 
 
-  // 65
+  // 62
   { PRM_PV_FM_FEEDBACK,
     UNIT_BOOLEAN,
     0, 1,
     STR_RES__FM, STR_RES__FM }, 
 
-  // 66: preset-page knob 1 target (offset handled by the editor)
+  // 63: preset-page knob 1 target (offset handled by the editor)
   { 0xf0,
     UNIT_INDEX,
     0, 31,
     STR_RES_PERFORMANCE, STR_RES_PERFORMANCE },
 
-  // 67: preset-page knob 2 target (offset handled by the editor)
+  // 64: preset-page knob 2 target (offset handled by the editor)
   { 0xf1,
     UNIT_INDEX,
     0, 31,
     STR_RES_PERFORMANCE, STR_RES_PERFORMANCE },
 
-  // 68: preset-page knob 3 target (offset handled by the editor)
+  // 65: preset-page knob 3 target (offset handled by the editor)
   { 0xf2,
     UNIT_INDEX,
     0, 31,
     STR_RES_PERFORMANCE, STR_RES_PERFORMANCE },
 
-  // 69: preset-page knob 4 target (offset handled by the editor)
+  // 66: preset-page knob 4 target (offset handled by the editor)
   { 0xf3,
     UNIT_INDEX,
     0, 31,
     STR_RES_PERFORMANCE, STR_RES_PERFORMANCE },
 
-  // 70: FX type (DSP-board FX unit, unused on PVK: names in the editor)
+  // 67: FX type (DSP-board FX unit, unused on PVK: names in the editor)
   { 77,
     UNIT_FX_PROGRAM,
     0, 7,
     STR_RES_FX_, STR_RES_FX_ },
 
-  // 71: FX amount
+  // 68: FX amount
   { 78,
     UNIT_UINT8,
     0, 127,
     STR_RES_AMT, STR_RES_AMOUNT },
 
-  // 72: FX param
+  // 69: FX param
   { 79,
     UNIT_UINT8,
     0, 127,
     STR_RES_PRM, STR_RES_PRM },
 
-  // 73: patch volume
+  // 70: patch volume
   { 80,
     UNIT_UINT8,
     0, 127,
     STR_RES_LEVEL, STR_RES_LEVEL },
 
-  // 74: sub osc through the FX
+  // 71: sub osc through the FX
   { 81,
     UNIT_BOOLEAN,
     0, 1,
@@ -694,9 +662,9 @@ void ParameterManager::Init() {
     offset_to_id_[PRM_MOD_SOURCE + i * 3 + 2] = 35;
   }
   for (uint8_t i = 0; i < 2; ++i) {
-    offset_to_id_[PRM_OP_OP1 + i * 3] = 59;
-    offset_to_id_[PRM_OP_OP1 + i * 3 + 1] = 60;
-    offset_to_id_[PRM_OP_OP1 + i * 3 + 2] = 61;
+    offset_to_id_[PRM_OP_OP1 + i * 3] = 56;
+    offset_to_id_[PRM_OP_OP1 + i * 3 + 1] = 57;
+    offset_to_id_[PRM_OP_OP1 + i * 3 + 2] = 58;
   }
   
 }
