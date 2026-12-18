@@ -1573,6 +1573,18 @@ void Editor::UploadGlyphs() {
   display.InvalidateCursor();
 }
 
+static bool IsSigned(const Parameter& p) {
+  return p.unit == UNIT_INT8 && static_cast<int8_t>(p.min_value) < 0;
+}
+
+static void LowerCase(char* s, uint8_t n) {
+  for (; n; --n, ++s) {
+    if (*s >= 'A' && *s <= 'Z') {
+      *s += 32;
+    }
+  }
+}
+
 /* static */
 char Editor::PrintParameter(
     uint8_t id, char* out, uint8_t width, char* label, bool touched) {
@@ -1581,8 +1593,7 @@ char Editor::PrintParameter(
   char text[8];
   memset(text, 0, sizeof(text));
   char* t = text;
-  bool is_signed = p.unit == UNIT_INT8 &&
-      static_cast<int8_t>(p.min_value) < 0;
+  bool is_signed = IsSigned(p);
   if (is_signed && static_cast<int8_t>(value) > 0) {
     *t++ = '+';
   }
@@ -1644,9 +1655,7 @@ char Editor::PrintParameter(
   // Numeric: 19 px box. Unipolar: inset fill; bipolar: 2 px marker, 2 dots
   // at 0. The number replaces the label while touched or FUNC is held.
   if (touched || show_numbers_) {
-    while (text[len]) {
-      ++len;
-    }
+    len = strlen(text);
     memset(label, ' ', 4);
     memcpy(label, text, len);
   }
@@ -1725,11 +1734,7 @@ void Editor::DisplaySysPage() {
       NameValue(KnobIndexToParameterId(cursor_), row_1 + 1, true);
     } else {
       memcpy_P(row_1 + 1, page_titles + kLcdWidth * current_page_, 15);
-      for (uint8_t i = 1; i < kLcdWidth; ++i) {
-        if (row_1[i] >= 'A' && row_1[i] <= 'Z') {
-          row_1[i] += 32;
-        }
-      }
+      LowerCase(row_1 + 1, kLcdWidth - 1);
     }
   }
   row_0[kLcdWidth] = '\0';
@@ -1838,16 +1843,12 @@ void Editor::NameValue(uint8_t id, char* row, bool wide) {
     CopyNth(values, value, text);
   } else {
     char* t = text;
-    if (p.unit == UNIT_INT8 && static_cast<int8_t>(p.min_value) < 0 &&
-        static_cast<int8_t>(value) > 0) {
+    if (IsSigned(p) && static_cast<int8_t>(value) > 0) {
       *t++ = '+';
     }
     p.PrintValue(value, t, kValueWidth);
   }
-  uint8_t len = 0;
-  while (text[len]) {
-    ++len;
-  }
+  uint8_t len = strlen(text);
   uint8_t w = kLcdWidth - wide;
   uint8_t name_end = wide ? w - len - 1 : 7;
   memset(row, 0, w);  // row_1 + 1 has no room for a terminator.
@@ -1872,11 +1873,9 @@ void Editor::NameValue(uint8_t id, char* row, bool wide) {
     if (c == '\0') {
       c = ' ';
     }
-    if (c >= 'A' && c <= 'Z') {
-      c += 32;
-    }
     row[i] = c;
   }
+  LowerCase(row, w);
 }
 
 /* static */
