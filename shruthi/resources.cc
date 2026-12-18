@@ -102,6 +102,10 @@ static const prog_char str_res_gat[] PROGMEM = "gat";
 static const prog_char str_res_aud[] PROGMEM = "aud";
 static const prog_char str_res_op1[] PROGMEM = "op1";
 static const prog_char str_res_op2[] PROGMEM = "op2";
+static const prog_char str_res_e4[] PROGMEM = "=4";
+static const prog_char str_res_e8[] PROGMEM = "=8";
+static const prog_char str_res_e16[] PROGMEM = "=16";
+static const prog_char str_res_e32[] PROGMEM = "=32";
 static const prog_char str_res_sum[] PROGMEM = "sum";
 static const prog_char str_res_sync[] PROGMEM = "sync";
 static const prog_char str_res_ring[] PROGMEM = "ring";
@@ -203,6 +207,10 @@ PROGMEM const prog_char* const string_table[] = {
   str_res_aud,
   str_res_op1,
   str_res_op2,
+  str_res_e4,
+  str_res_e8,
+  str_res_e16,
+  str_res_e32,
   str_res_sum,
   str_res_sync,
   str_res_ring,
