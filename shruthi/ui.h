@@ -33,6 +33,9 @@ namespace avrlib {
 // Instantiated once in ui.cc: else old avr-gcc emits the events_ guarded
 // constructor in every file that uses the queue (~150 bytes each).
 extern template class EventQueue<32>;
+// Declared, never defined: the empty object is never referenced (static
+// members only), so the 154 B guarded init goes. A new reference = link error.
+template<> RingBuffer<EventQueue<32> > EventQueue<32>::events_;
 }  // namespace avrlib
 
 namespace shruthi {
