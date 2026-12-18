@@ -66,8 +66,7 @@ void Ui::Init() {
   aux_io_.Init();
   encoder_.Init();
 
-  lcd.Init();
-  display.Init();
+  ResetDisplay();
 
   editor.Init();
   queue_.Flush();
@@ -140,6 +139,15 @@ void Ui::ScanPotentiometers() {
       adc_values_[address] = value;
     }
   }
+}
+
+/* static */
+void Ui::ResetDisplay() {
+  // Resyncs the LCD after a long SysEx send. Waits until Poll (ISR) has sent
+  // every queued nibble, so its lcd.Tick never runs during the init.
+  while (lcd.readable() || lcd.busy()) { }
+  lcd.Init();
+  display.Init();  // Marks every cell stale: the next ticks resend it all.
 }
 
 /* static */

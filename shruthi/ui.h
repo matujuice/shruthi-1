@@ -45,6 +45,7 @@ class Ui {
   ~Ui() { }
 
   static void Init();
+  static void ResetDisplay();
   static void DoEvents();
 
   static void Poll() {

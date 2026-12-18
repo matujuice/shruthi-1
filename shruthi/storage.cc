@@ -194,7 +194,9 @@ void Storage::LoadPatch(uint16_t slot) {
     load_buffer_[68 + k] &= 0x7f;
   }
   // Erased EEPROM unpacks to shape 63: no version, so the load is refused.
-  load_buffer_[91] = load_buffer_[0] < WAVEFORM_LAST ? '+' : 0;
+  // A zeroed slot unpacks to a NUL name: refused too.
+  load_buffer_[91] = load_buffer_[0] < WAVEFORM_LAST &&
+      load_buffer_[68] >= ' ' ? '+' : 0;
   AcceptData(part.mutable_patch(), load_buffer_);
 }
 
@@ -280,6 +282,7 @@ void Storage::SysExNames() {
     b[kPatchNameSize + 2] = sum;
     SysExWrite(b, sizeof(b));
   }
+  ui.ResetDisplay();
   SysExEnd();
 }
 
@@ -319,6 +322,7 @@ void Storage::SysExBulkDump() {
     Delay(delay);
   }
   ui.EndProgressBar();
+  ui.ResetDisplay();
   sysex_tx_end_ = milliseconds();  // The echo is read only after the last Delay.
 }
 
