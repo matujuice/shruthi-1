@@ -53,7 +53,6 @@ struct Parameter {
   uint8_t unit;
   uint8_t min_value;
   uint8_t max_value;
-  uint8_t short_name;
   uint8_t long_name;
   
   uint8_t Scale(uint8_t value_7bits) const;
@@ -67,7 +66,7 @@ struct Parameter {
 };
 
 typedef Parameter PROGMEM prog_Parameter;
-const uint8_t kNumParameters = 72;
+const uint8_t kNumParameters = 62;
 
 class ParameterManager {
  public:

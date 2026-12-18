@@ -30,8 +30,6 @@ static const prog_char str_res_parameter[] PROGMEM = "parameter";
 static const prog_char str_res_resonance[] PROGMEM = "resonance";
 static const prog_char str_res_prm[] PROGMEM = "";  // Unused by this UI.
 static const prog_char str_res_range[] PROGMEM = "range";
-static const prog_char str_res_rng[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_op_[] PROGMEM = "";  // Unused by this UI.
 static const prog_char str_res_operator[] PROGMEM = "";  // Unused by this UI.
 static const prog_char str_res_detune[] PROGMEM = "detune";
 static const prog_char str_res_osc_mix[] PROGMEM = "osc mix";
@@ -39,112 +37,34 @@ static const prog_char str_res_sub_osc_[] PROGMEM = "sub osc.";
 static const prog_char str_res_env1Tvcf[] PROGMEM = "env1~vcf";
 static const prog_char str_res_lfo2Tvcf[] PROGMEM = "lfo2~vcf";
 static const prog_char str_res_attack[] PROGMEM = "attack";
-static const prog_char str_res_atk[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
 static const prog_char str_res_decay[] PROGMEM = "decay";
 static const prog_char str_res_sustain[] PROGMEM = "sustain";
 static const prog_char str_res_release[] PROGMEM = "release";
 static const prog_char str_res_rate[] PROGMEM = "rate";
 static const prog_char str_res_modulation[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_mod_[] PROGMEM = "";  // Unused by this UI.
 static const prog_char str_res_source[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_src[] PROGMEM = "";  // Unused by this UI.
 static const prog_char str_res_dest_[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_dst[] PROGMEM = "";  // Unused by this UI.
 static const prog_char str_res_amount[] PROGMEM = "amount";
-static const prog_char str_res_amt[] PROGMEM = "";  // Unused by this UI.
 static const prog_char str_res_mode[] PROGMEM = "";  // Unused by this UI.
 static const prog_char str_res_overdrive[] PROGMEM = "";  // Unused by this UI.
 static const prog_char str_res__fm[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_flavour[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res_time[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
 static const prog_char str_res_level[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_fdb[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res_feedback[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res_eq_[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res_fdbck_eq_[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res_start[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res_length[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
 static const prog_char str_res_octave[] PROGMEM = "octave";
 static const prog_char str_res_porta[] PROGMEM = "porta";
-static const prog_char str_res_prt[] PROGMEM = "";  // Unused by this UI.
 static const prog_char str_res_legato[] PROGMEM = "legato";
 static const prog_char str_res_tuning[] PROGMEM = "tuning";
 static const prog_char str_res_midi_chan[] PROGMEM = "midi chan";
-static const prog_char str_res_chn[] PROGMEM = "";  // Unused by this UI.
 static const prog_char str_res_midi_out[] PROGMEM = "";  // Unused by this UI.
 static const prog_char str_res_pause[] PROGMEM = "pause";
 static const prog_char str_res_snap[] PROGMEM = "snap";
-static const prog_char str_res_filter[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res_mode_1[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res_mode_2[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res_md1[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res_md2[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
 static const prog_char str_res_performance[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_param__1[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res_param__2[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res_pr1[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res_pr2[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
 static const prog_char str_res_fx_[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_fx_prog_[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
 static const prog_char str_res_lpf[] PROGMEM = "lpf";
 static const prog_char str_res_bpf[] PROGMEM = "bpf";
-static const prog_char str_res_hpf[] PROGMEM = "hpf";
-static const prog_char str_res_lpl[] PROGMEM = "lp<";
-static const prog_char str_res_bpl[] PROGMEM = "bp<";
-static const prog_char str_res_hpl[] PROGMEM = "hp<";
-static const prog_char str_res_Slp[] PROGMEM = "+lp";
-static const prog_char str_res_Sbp[] PROGMEM = "+bp";
-static const prog_char str_res_Shp[] PROGMEM = "+hp";
-static const prog_char str_res_glp[] PROGMEM = ">lp";
-static const prog_char str_res_gbp[] PROGMEM = ">bp";
-static const prog_char str_res_ghp[] PROGMEM = ">hp";
-static const prog_char str_res_lp4[] PROGMEM = "lp4";
-static const prog_char str_res_lp3[] PROGMEM = "lp3";
-static const prog_char str_res_lp2[] PROGMEM = "lp2";
-static const prog_char str_res_lp1[] PROGMEM = "lp1";
-static const prog_char str_res_hp1[] PROGMEM = "hp1";
-static const prog_char str_res_hp2[] PROGMEM = "hp2";
-static const prog_char str_res_hp3[] PROGMEM = "hp3";
-static const prog_char str_res_bp2[] PROGMEM = "bp2";
-static const prog_char str_res_bp4[] PROGMEM = "bp4";
-static const prog_char str_res_notch[] PROGMEM = "notch";
-static const prog_char str_res_phaser[] PROGMEM = "phaser";
-static const prog_char str_res_h2lp[] PROGMEM = "h2lp";
-static const prog_char str_res_h3lp[] PROGMEM = "h3lp";
-static const prog_char str_res_nSlp[] PROGMEM = "n+lp";
-static const prog_char str_res_pSlp[] PROGMEM = "p+lp";
-static const prog_char str_res_lp[] PROGMEM = "lp";
-static const prog_char str_res_bp[] PROGMEM = "bp";
-static const prog_char str_res_hp[] PROGMEM = "hp";
-static const prog_char str_res_ap[] PROGMEM = "ap";
-static const prog_char str_res_liquid[] PROGMEM = "liquid";
-static const prog_char str_res_ms[] PROGMEM = "ms";
-static const prog_char str_res_wobbly[] PROGMEM = "wobbly";
-static const prog_char str_res_whacky[] PROGMEM = "whacky";
-static const prog_char str_res_pw1[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_pw2[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_51[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_52[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_5[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_5f[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_mix[] PROGMEM = "";  // Unused by this UI.
 static const prog_char str_res_noi[] PROGMEM = "noi";  // Mod source name.
 static const prog_char str_res_sub[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_cut[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_res[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_vca[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_cv1[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_cv2[] PROGMEM = "";  // Unused by this UI.
 static const prog_char str_res_tr1[] PROGMEM = "tr1";  // Sub osc name.
-static const prog_char str_res_a1[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_d1[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_s1[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_r1[] PROGMEM = "";  // Unused by this UI.
 static const prog_char str_res_tr2[] PROGMEM = "tr2";  // Sub osc name.
-static const prog_char str_res_a2[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_d2[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_s2[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_r2[] PROGMEM = "";  // Unused by this UI.
 static const prog_char str_res__lf1[] PROGMEM = "lf1";  // Mod source name.
 static const prog_char str_res__lf2[] PROGMEM = "lf2";  // Mod source name.
 static const prog_char str_res_in1[] PROGMEM = "";  // Unused by this UI.
@@ -160,53 +80,9 @@ static const prog_char str_res_ge[] PROGMEM = ">=";
 static const prog_char str_res_le[] PROGMEM = "<=";
 static const prog_char str_res_qtz[] PROGMEM = "qtz";
 static const prog_char str_res_lag[] PROGMEM = "lag";
-static const prog_char str_res_pwm1[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_pwm2[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_osc1[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_osc2[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_osc1S2[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_fine[] PROGMEM = "";  // Unused by this UI.
 static const prog_char str_res_noise[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
 static const prog_char str_res_subosc[] PROGMEM = "";  // Unused by this UI.
 static const prog_char str_res_cutoff[] PROGMEM = "cutoff";
-static const prog_char str_res_reso[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_cv_1[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_cv_2[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_trg_e1[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_atk__1[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_dec__1[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_sus__1[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_rel__1[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_trg_e2[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_atk__2[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_dec__2[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_sus__2[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_rel__2[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_atk1S2[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res__lfo_1[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res__lfo_2[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_distrt[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_crushr[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_Scmbfl[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_cmbfl[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_ringmd[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res_delay[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res_fb_dly[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res_dubdly[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res__fbdly[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res__dbdly[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res__16_dl[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res__12_dl[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res__8_dly[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res_3_16dl[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res_looper[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res_pitch[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res_lgf[] PROGMEM = "l>f";
-static const prog_char str_res_hgf[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res_fgl[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res_fgh[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res_gfx[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res_seq[] PROGMEM = "";  // Unused by this UI.
 static const prog_char str_res__sq1[] PROGMEM = "sq1";
 static const prog_char str_res__sq2[] PROGMEM = "sq2";
 static const prog_char str_res_whl[] PROGMEM = "whl";
@@ -226,41 +102,6 @@ static const prog_char str_res_gat[] PROGMEM = "gat";
 static const prog_char str_res_aud[] PROGMEM = "aud";
 static const prog_char str_res_op1[] PROGMEM = "op1";
 static const prog_char str_res_op2[] PROGMEM = "op2";
-static const prog_char str_res_e4[] PROGMEM = "=4";
-static const prog_char str_res_e8[] PROGMEM = "=8";
-static const prog_char str_res_e16[] PROGMEM = "=16";
-static const prog_char str_res_e32[] PROGMEM = "=32";
-static const prog_char str_res_mwheel[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_afttch[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_bender[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_offset[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_cc_a[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_cc_b[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_breath[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res_pedal[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res_env_1[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res_env_2[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res_velo[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res_random[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res_note[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res_gate[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res_audio[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res_op__1[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res_op__2[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res_e_4[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res_e_8[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res_e_16[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res_e_32[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res_patch[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res_start_full_midi[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_backup_[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_browse[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res_save[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res_compare[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res_[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res_v[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res_671____sn__4370[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res_v1_03[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
 static const prog_char str_res_sum[] PROGMEM = "sum";
 static const prog_char str_res_sync[] PROGMEM = "sync";
 static const prog_char str_res_ring[] PROGMEM = "ring";
@@ -273,32 +114,11 @@ static const prog_char str_res_duo[] PROGMEM = "duo";
 static const prog_char str_res_2steps[] PROGMEM = "2steps";
 static const prog_char str_res_4steps[] PROGMEM = "4steps";
 static const prog_char str_res_8steps[] PROGMEM = "8steps";
-static const prog_char str_res_free[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_slave[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_master[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_1shot[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_1_1[] PROGMEM = "";  // Unused by this UI.
 static const prog_char str_res_thru[] PROGMEM = "thru";
-static const prog_char str_res_ctrl[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_full[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_1Tv[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_2T1[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_3T2[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_4T3[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_5T4[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_6T5[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_7T6[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_8T7[] PROGMEM = "";  // Unused by this UI.
 static const prog_char str_res_tri[] PROGMEM = "tri";
 static const prog_char str_res_sqr[] PROGMEM = "sqr";
 static const prog_char str_res_s_h[] PROGMEM = "s&h";
 static const prog_char str_res_ramp[] PROGMEM = "ramp";
-static const prog_char str_res_step[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_3[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_4[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_34[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res__[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_played[] PROGMEM = "";  // Unused by this UI.
 static const prog_char str_res_on[] PROGMEM = "on";
 static const prog_char str_res_pl1[] PROGMEM = "pl1";
 static const prog_char str_res_pl2[] PROGMEM = "pl2";
@@ -307,46 +127,6 @@ static const prog_char str_res_glitch[] PROGMEM = "glitch";
 static const prog_char str_res_blow[] PROGMEM = "blow";
 static const prog_char str_res_metal[] PROGMEM = "metal";
 static const prog_char str_res_pop[] PROGMEM = "pop";
-static const prog_char str_res_none[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_saw[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_square[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_triang[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_zsaw[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_zreso[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_ztri[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_zpulse[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_zsync[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_pad[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_waves[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_tampur[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_digitl[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_metall[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_bowed[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_slap[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_organ[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_male[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_user[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_8bits[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_crush[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_pwm[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_vowel[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_belish[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_polatd[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_cello[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_clpswp[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_female[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_fmtvoc[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_frmnt2[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_res3hp[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_electp[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_vibes[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_ssm[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_svf[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_dsp[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_pvk[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_4pm[] PROGMEM = "";  // Unused by this UI.
-static const prog_char str_res_dly[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
-static const prog_char str_res_sp[] PROGMEM = "";  // Unused by this UI.  // Unused by this UI.
 
 
 PROGMEM const prog_char* const string_table[] = {
@@ -355,8 +135,6 @@ PROGMEM const prog_char* const string_table[] = {
   str_res_resonance,
   str_res_prm,
   str_res_range,
-  str_res_rng,
-  str_res_op_,
   str_res_operator,
   str_res_detune,
   str_res_osc_mix,
@@ -364,115 +142,31 @@ PROGMEM const prog_char* const string_table[] = {
   str_res_env1Tvcf,
   str_res_lfo2Tvcf,
   str_res_attack,
-  str_res_atk,
   str_res_decay,
   str_res_sustain,
   str_res_release,
   str_res_rate,
   str_res_modulation,
-  str_res_mod_,
   str_res_source,
-  str_res_src,
   str_res_dest_,
-  str_res_dst,
   str_res_amount,
-  str_res_amt,
   str_res_mode,
   str_res_overdrive,
   str_res__fm,
-  str_res_flavour,
-  str_res_time,
   str_res_level,
-  str_res_fdb,
-  str_res_feedback,
-  str_res_eq_,
-  str_res_fdbck_eq_,
-  str_res_start,
-  str_res_length,
   str_res_octave,
   str_res_porta,
-  str_res_prt,
   str_res_legato,
   str_res_tuning,
   str_res_midi_chan,
-  str_res_chn,
   str_res_midi_out,
   str_res_pause,
   str_res_snap,
-  str_res_filter,
-  str_res_mode_1,
-  str_res_mode_2,
-  str_res_md1,
-  str_res_md2,
   str_res_performance,
-  str_res_param__1,
-  str_res_param__2,
-  str_res_pr1,
-  str_res_pr2,
   str_res_fx_,
-  str_res_fx_prog_,
   str_res_lpf,
   str_res_bpf,
-  str_res_hpf,
-  str_res_lpl,
-  str_res_bpl,
-  str_res_hpl,
-  str_res_Slp,
-  str_res_Sbp,
-  str_res_Shp,
-  str_res_glp,
-  str_res_gbp,
-  str_res_ghp,
-  str_res_lp4,
-  str_res_lp3,
-  str_res_lp2,
-  str_res_lp1,
-  str_res_hp1,
-  str_res_hp2,
-  str_res_hp3,
-  str_res_bp2,
-  str_res_bp4,
-  str_res_notch,
-  str_res_phaser,
-  str_res_h2lp,
-  str_res_h3lp,
-  str_res_nSlp,
-  str_res_pSlp,
-  str_res_lp,
-  str_res_bp,
-  str_res_hp,
-  str_res_ap,
-  str_res_liquid,
-  str_res_ms,
-  str_res_wobbly,
-  str_res_whacky,
-  str_res_pw1,
-  str_res_pw2,
-  str_res_51,
-  str_res_52,
-  str_res_5,
-  str_res_5f,
-  str_res_mix,
-  str_res_noi,
   str_res_sub,
-  str_res_cut,
-  str_res_res,
-  str_res_vca,
-  str_res_cv1,
-  str_res_cv2,
-  str_res_tr1,
-  str_res_a1,
-  str_res_d1,
-  str_res_s1,
-  str_res_r1,
-  str_res_tr2,
-  str_res_a2,
-  str_res_d2,
-  str_res_s2,
-  str_res_r2,
-  str_res_atk,
-  str_res__lf1,
-  str_res__lf2,
   str_res_in1,
   str_res_in2,
   str_res_out,
@@ -486,54 +180,9 @@ PROGMEM const prog_char* const string_table[] = {
   str_res_le,
   str_res_qtz,
   str_res_lag,
-  str_res_pwm1,
-  str_res_pwm2,
-  str_res_osc1,
-  str_res_osc2,
-  str_res_osc1S2,
-  str_res_fine,
-  str_res_mix,
   str_res_noise,
   str_res_subosc,
   str_res_cutoff,
-  str_res_reso,
-  str_res_vca,
-  str_res_cv_1,
-  str_res_cv_2,
-  str_res_trg_e1,
-  str_res_atk__1,
-  str_res_dec__1,
-  str_res_sus__1,
-  str_res_rel__1,
-  str_res_trg_e2,
-  str_res_atk__2,
-  str_res_dec__2,
-  str_res_sus__2,
-  str_res_rel__2,
-  str_res_atk1S2,
-  str_res__lfo_1,
-  str_res__lfo_2,
-  str_res_distrt,
-  str_res_crushr,
-  str_res_Scmbfl,
-  str_res_cmbfl,
-  str_res_ringmd,
-  str_res_delay,
-  str_res_fb_dly,
-  str_res_dubdly,
-  str_res__fbdly,
-  str_res__dbdly,
-  str_res__16_dl,
-  str_res__12_dl,
-  str_res__8_dly,
-  str_res_3_16dl,
-  str_res_looper,
-  str_res_pitch,
-  str_res_lgf,
-  str_res_hgf,
-  str_res_fgl,
-  str_res_fgh,
-  str_res_gfx,
   str_res__lf1,
   str_res__lf2,
   str_res_whl,
@@ -554,44 +203,6 @@ PROGMEM const prog_char* const string_table[] = {
   str_res_aud,
   str_res_op1,
   str_res_op2,
-  str_res_e4,
-  str_res_e8,
-  str_res_e16,
-  str_res_e32,
-  str_res__lfo_1,
-  str_res__lfo_2,
-  str_res_mwheel,
-  str_res_afttch,
-  str_res_bender,
-  str_res_offset,
-  str_res_cc_a,
-  str_res_cc_b,
-  str_res_breath,
-  str_res_pedal,
-  str_res_noise,
-  str_res_env_1,
-  str_res_env_2,
-  str_res_velo,
-  str_res_random,
-  str_res_note,
-  str_res_gate,
-  str_res_audio,
-  str_res_op__1,
-  str_res_op__2,
-  str_res_e_4,
-  str_res_e_8,
-  str_res_e_16,
-  str_res_e_32,
-  str_res_patch,
-  str_res_start_full_midi,
-  str_res_backup_,
-  str_res_browse,
-  str_res_save,
-  str_res_compare,
-  str_res_,
-  str_res_v,
-  str_res_671____sn__4370,
-  str_res_v1_03,
   str_res_sum,
   str_res_sync,
   str_res_ring,
@@ -605,34 +216,12 @@ PROGMEM const prog_char* const string_table[] = {
   str_res_2steps,
   str_res_4steps,
   str_res_8steps,
-  str_res_free,
-  str_res_slave,
-  str_res_master,
-  str_res_1shot,
-  str_res_1_1,
   str_res___off,
   str_res_thru,
-  str_res_seq,
-  str_res_ctrl,
-  str_res_full,
-  str_res_1Tv,
-  str_res_2T1,
-  str_res_3T2,
-  str_res_4T3,
-  str_res_5T4,
-  str_res_6T5,
-  str_res_7T6,
-  str_res_8T7,
   str_res_tri,
   str_res_sqr,
   str_res_s_h,
   str_res_ramp,
-  str_res_step,
-  str_res_3,
-  str_res_4,
-  str_res_34,
-  str_res__,
-  str_res_played,
   str_res___off,
   str_res_on,
   str_res__sq1,
@@ -646,49 +235,6 @@ PROGMEM const prog_char* const string_table[] = {
   str_res_blow,
   str_res_metal,
   str_res_pop,
-  str_res_none,
-  str_res_saw,
-  str_res_square,
-  str_res_triang,
-  str_res_zsaw,
-  str_res_zreso,
-  str_res_ztri,
-  str_res_zpulse,
-  str_res_zsync,
-  str_res_pad,
-  str_res__fm,
-  str_res_waves,
-  str_res_tampur,
-  str_res_digitl,
-  str_res_metall,
-  str_res_bowed,
-  str_res_slap,
-  str_res_organ,
-  str_res_male,
-  str_res_user,
-  str_res_8bits,
-  str_res_crush,
-  str_res_pwm,
-  str_res_noise,
-  str_res_vowel,
-  str_res_belish,
-  str_res_polatd,
-  str_res_cello,
-  str_res_clpswp,
-  str_res_female,
-  str_res_fmtvoc,
-  str_res_frmnt2,
-  str_res_res3hp,
-  str_res_electp,
-  str_res_vibes,
-  str_res_lpf,
-  str_res_ssm,
-  str_res_svf,
-  str_res_dsp,
-  str_res_pvk,
-  str_res_4pm,
-  str_res_dly,
-  str_res_sp,
 };
 
 const prog_uint16_t lut_res_lfo_increments[] PROGMEM = {  // Unused: LFO rate comes from Part::UpdateLfoRate.

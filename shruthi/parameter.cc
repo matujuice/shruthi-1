@@ -129,20 +129,20 @@ static const prog_uint16_t units_definitions[UNIT_LAST]
   0,               // UNIT_UINT8
   0,               // UNIT_INT8
   STR_RES_OFF,     // UNIT_BOOLEAN
-  STR_RES_NONE,    // UNIT_WAVEFORM
+  0,               // UNIT_WAVEFORM
   STR_RES_SQ1,     // UNIT_SUB_OSC_WAVEFORM
   STR_RES_SUM,     // UNIT_OPERATOR
   STR_RES_TRI,     // UNIT_LFO_WAVEFORM
   0,               // UNIT_LFO_RATE
   0,               // UNIT_INDEX
-  STR_RES_LFO_1,   // UNIT_MODULATION_SOURCE
-  STR_RES_PWM1,  // UNIT_MODULATION_DESTINATION
+  STR_RES_LF1,     // UNIT_MODULATION_SOURCE
+  0,               // UNIT_MODULATION_DESTINATION
   STR_RES__OFF,    // UNIT_MIDI_MODE
-  STR_RES_FREE,    // UNIT_LFO_RETRIGGER_MODE
+  0,               // UNIT_LFO_RETRIGGER_MODE
   0,               // UNIT_PAUSE
   STR_RES_LPF,     // UNIT_FILTER_1_MODE
   STR_RES___OFF,   // UNIT_CV_OPERATOR
-  STR_RES_DISTRT,  // UNIT_FX_PROGRAM
+  0,               // UNIT_FX_PROGRAM
 };  // UNIT_LAST
 
 void Parameter::PrintValue(uint8_t value, char* buffer, uint8_t width) const {
@@ -158,16 +158,6 @@ void Parameter::PrintValue(uint8_t value, char* buffer, uint8_t width) const {
       break;
     case UNIT_INDEX:
       value++;
-      break;
-    case UNIT_MODULATION_SOURCE:
-      if (width <= 4) {
-        text = STR_RES_LF1;
-      }
-      break;
-    case UNIT_MODULATION_DESTINATION:
-      if (width <= 4) {
-        text = STR_RES_PW1;
-      }
       break;
     case UNIT_LFO_WAVEFORM:
       if (value >= LFO_WAVEFORM_WAVE_1) {
@@ -200,433 +190,373 @@ static const prog_Parameter parameters[kNumParameters] PROGMEM = {
   { PRM_OSC_SHAPE_1,
     UNIT_WAVEFORM,
     WAVEFORM_NONE, WAVEFORM_LAST - 1,
-    STR_RES_SHAPE, STR_RES_SHAPE },
+    STR_RES_SHAPE },
   
   // 1
   { PRM_OSC_PARAMETER_1,
     UNIT_RAW_UINT8,
     0, 127,
-    STR_RES_PRM, STR_RES_PARAMETER },
+    STR_RES_PARAMETER },
 
   // 2
   { PRM_OSC_RANGE_1,
     UNIT_INT8,
     -24, 24,
-    STR_RES_RNG, STR_RES_RANGE },
+    STR_RES_RANGE },
 
   // 3
   { PRM_MIX_SUB_OSC_SHAPE,
     UNIT_SUB_OSC_WAVEFORM,
     WAVEFORM_SUB_OSC_SQUARE_1, WAVEFORM_SUB_OSC_LAST - 1,
-    STR_RES_SUB, STR_RES_SUBOSC },
+    STR_RES_SUBOSC },
     
   // 4
   { PRM_OSC_SHAPE_2,
     UNIT_WAVEFORM,
     WAVEFORM_NONE, WAVEFORM_LAST - 1,
-    STR_RES_SHAPE, STR_RES_SHAPE },
+    STR_RES_SHAPE },
 
   // 5
   { PRM_OSC_PARAMETER_2,
     UNIT_RAW_UINT8,
     0, 127,
-    STR_RES_PRM, STR_RES_PARAMETER }, 
+    STR_RES_PARAMETER }, 
 
   // 6
   { PRM_OSC_RANGE_2,
     UNIT_INT8,
     -24, 24,
-    STR_RES_RNG, STR_RES_RANGE }, 
+    STR_RES_RANGE }, 
 
   // 7
   { PRM_OSC_OPTION_2,
     UNIT_RAW_UINT8,
     0, 127,
-    STR_RES_TUNING, STR_RES_DETUNE }, 
+    STR_RES_DETUNE }, 
 
   // 8
   { PRM_OSC_OPTION_1,
     UNIT_OPERATOR,
     0, OP_LAST - 1,
-    STR_RES_OP_, STR_RES_OPERATOR }, 
+    STR_RES_OPERATOR }, 
 
   // 9
   { PRM_MIX_BALANCE,
     UNIT_UINT8,
     0, 63,
-    STR_RES_MIX, STR_RES_OSC_MIX }, 
+    STR_RES_OSC_MIX }, 
 
   // 10
   { PRM_MIX_SUB_OSC,
     UNIT_UINT8,
     0, 63,
-    STR_RES_SUB, STR_RES_SUB_OSC_ }, 
+    STR_RES_SUB_OSC_ }, 
 
   // 11
   { PRM_MIX_NOISE,
     UNIT_UINT8,
     0, 63,
-    STR_RES_NOI, STR_RES_NOISE }, 
+    STR_RES_NOISE }, 
 
   // 12
   { PRM_FILTER_CUTOFF,
     UNIT_RAW_UINT8,
     0, 127,
-    STR_RES_CUT, STR_RES_CUTOFF }, 
+    STR_RES_CUTOFF }, 
 
   // 13
   { PRM_FILTER_RESONANCE,
     UNIT_UINT8,
     0, 63,
-    STR_RES_RESONANCE, STR_RES_RESONANCE }, 
+    STR_RES_RESONANCE }, 
 
   // 14
   { PRM_FILTER_ENV,
     UNIT_INT8,
     0, 63,
-    STR_RES_ENV1TVCF, STR_RES_ENV1TVCF }, 
+    STR_RES_ENV1TVCF }, 
 
   // 15
   { PRM_FILTER_LFO,
     UNIT_INT8,
     0, 63,
-    STR_RES_LFO2TVCF, STR_RES_LFO2TVCF }, 
+    STR_RES_LFO2TVCF }, 
 
   // 16
   { PRM_ENV_ATTACK_1,
     UNIT_RAW_UINT8,
     0, 127,
-    STR_RES_ATK, STR_RES_ATTACK }, 
+    STR_RES_ATTACK }, 
 
   // 17
   { PRM_ENV_DECAY_1,
     UNIT_RAW_UINT8,
     0, 127,
-    STR_RES_DECAY, STR_RES_DECAY }, 
+    STR_RES_DECAY }, 
 
   // 18
   { PRM_ENV_SUSTAIN_1,
     UNIT_RAW_UINT8,
     0, 127,
-    STR_RES_SUSTAIN, STR_RES_SUSTAIN }, 
+    STR_RES_SUSTAIN }, 
 
   // 19
   { PRM_ENV_RELEASE_1,
     UNIT_RAW_UINT8,
     0, 127,
-    STR_RES_RELEASE, STR_RES_RELEASE }, 
+    STR_RES_RELEASE }, 
 
   // 20
   { PRM_ENV_ATTACK_2,
     UNIT_RAW_UINT8,
     0, 127,
-    STR_RES_ATK, STR_RES_ATTACK }, 
+    STR_RES_ATTACK }, 
 
   // 21
   { PRM_ENV_DECAY_2,
     UNIT_RAW_UINT8,
     0, 127,
-    STR_RES_DECAY, STR_RES_DECAY }, 
+    STR_RES_DECAY }, 
 
   // 22
   { PRM_ENV_SUSTAIN_2,
     UNIT_RAW_UINT8,
     0, 127,
-    STR_RES_SUSTAIN, STR_RES_SUSTAIN }, 
+    STR_RES_SUSTAIN }, 
 
   // 23
   { PRM_ENV_RELEASE_2,
     UNIT_RAW_UINT8,
     0, 127,
-    STR_RES_RELEASE, STR_RES_RELEASE }, 
+    STR_RES_RELEASE }, 
 
   // 24
   { PRM_LFO_WAVE_1,
     UNIT_LFO_WAVEFORM,
     LFO_WAVEFORM_TRIANGLE, LFO_WAVEFORM_LAST - 1,
-    STR_RES_SHAPE, STR_RES_SHAPE }, 
+    STR_RES_SHAPE }, 
 
   // 25
   { PRM_LFO_RATE_1,
     UNIT_INT8,
     -64, 63,
-    STR_RES_RATE, STR_RES_RATE }, 
+    STR_RES_RATE }, 
 
   // 26
   { PRM_LFO_ATTACK_1,
     UNIT_LFO_RATE,
     0, 11,
-    STR_RES_ATK, STR_RES_ATTACK }, 
+    STR_RES_ATTACK }, 
 
   // 27
   { PRM_LFO_RETRIGGER_1,
     UNIT_LFO_RETRIGGER_MODE,
     LFO_MODE_FREE, LFO_MODE_LAST - 1,
-    STR_RES_MODE, STR_RES_MODE }, 
+    STR_RES_MODE }, 
 
   // 28
   { PRM_LFO_WAVE_2,
     UNIT_LFO_WAVEFORM,
     LFO_WAVEFORM_TRIANGLE, LFO_WAVEFORM_LAST - 1,
-    STR_RES_SHAPE, STR_RES_SHAPE }, 
+    STR_RES_SHAPE }, 
 
   // 29
   { PRM_LFO_RATE_2,
     UNIT_INT8,
     -64, 63,
-    STR_RES_RATE, STR_RES_RATE }, 
+    STR_RES_RATE }, 
 
   // 30
   { PRM_LFO_ATTACK_2,
     UNIT_LFO_RATE,
     0, 11,
-    STR_RES_ATK, STR_RES_ATTACK }, 
+    STR_RES_ATTACK }, 
 
   // 31
   { PRM_LFO_RETRIGGER_2,
     UNIT_LFO_RETRIGGER_MODE,
     LFO_MODE_FREE, LFO_MODE_LAST - 1,
-    STR_RES_MODE, STR_RES_MODE }, 
+    STR_RES_MODE }, 
 
   // 32
   { PRM_MOD_ROW,
     UNIT_INDEX,
     0, kModulationMatrixSize - 1,
-    STR_RES_MOD_, STR_RES_MODULATION }, 
+    STR_RES_MODULATION }, 
 
   // 33
   { PRM_MOD_SOURCE,
     UNIT_MODULATION_SOURCE,
     0, MOD_SRC_OP_2,
-    STR_RES_SRC, STR_RES_SOURCE }, 
+    STR_RES_SOURCE }, 
 
   // 34
   { PRM_MOD_DESTINATION,
     UNIT_MODULATION_DESTINATION,
     0, kNumModulationDestinations - 1,
-    STR_RES_DST, STR_RES_DEST_ }, 
+    STR_RES_DEST_ }, 
 
   // 35
   { PRM_MOD_AMOUNT,
     UNIT_INT8,
     -63, 63,
-    STR_RES_AMT, STR_RES_AMOUNT }, 
+    STR_RES_AMOUNT }, 
 
   // 36
-  { PRM_SEQ_MODE,
-    UNIT_UINT8,
-    SEQUENCER_MODE_STEP, SEQUENCER_MODE_SEQ,
-    STR_RES_MODE, STR_RES_MODE }, 
-
-  // 37
-  { PRM_SEQ_TEMPO,
-    UNIT_UINT8,
-    39, 240,
-    STR_RES_MODE, STR_RES_MODE }, 
-
-  // 38
-  { PRM_SEQ_GROOVE_TEMPLATE,
-    UNIT_UINT8,
-    0, 5,
-    STR_RES_MODE, STR_RES_MODE }, 
-
-  // 39
-  { PRM_SEQ_GROOVE_AMOUNT,
-    UNIT_RAW_UINT8,
-    0, 127,
-    STR_RES_MODE, STR_RES_MODE }, 
-
-  // 40
-  { PRM_ARP_DIRECTION,
-    UNIT_UINT8,
-    ARPEGGIO_DIRECTION_UP, ARPEGGIO_DIRECTION_PLAYED,
-    STR_RES_MODE, STR_RES_MODE }, 
-
-  // 41
-  { PRM_ARP_RANGE,
-    UNIT_INT8,
-    1, 4,
-    STR_RES_MODE, STR_RES_MODE }, 
-
-  // 42
-  { PRM_ARP_PATTERN,
-    UNIT_UINT8,
-    0, kNumArpeggiatorPatterns,
-    STR_RES_MODE, STR_RES_MODE }, 
-
-  // 43
-  { PRM_ARP_DIVISION,
-    UNIT_UINT8,
-    0, 11,
-    STR_RES_MODE, STR_RES_MODE }, 
-
-  // 44
   { PRM_SYS_OCTAVE,
     UNIT_INT8,
     -2, +2,
-    STR_RES_OCTAVE, STR_RES_OCTAVE }, 
+    STR_RES_OCTAVE }, 
 
-  // 45 (was raga): envelope hard retrigger.
+  // 37 (was raga): envelope hard retrigger.
   { PRM_SYS_RETRIGGER,
     UNIT_BOOLEAN,
     0, 1,
-    STR_RES_LEGATO, STR_RES_LEGATO }, 
+    STR_RES_LEGATO }, 
 
-  // 46
+  // 38
   { PRM_SYS_PORTAMENTO,
     UNIT_UINT8,
     0, 63,
-    STR_RES_PRT, STR_RES_PORTA }, 
+    STR_RES_PORTA }, 
 
-  // 47
+  // 39
   { PRM_SYS_LEGATO,
     UNIT_BOOLEAN,
     0, 1,
-    STR_RES_LEGATO, STR_RES_LEGATO }, 
+    STR_RES_LEGATO }, 
 
-  // 48
+  // 40
   { PRM_SYS_MASTER_TUNING,
     UNIT_INT8,
     -127, 127,
-    STR_RES_TUNING, STR_RES_TUNING }, 
+    STR_RES_TUNING }, 
 
-  // 49
+  // 41
   { PRM_SYS_MIDI_CHANNEL,
     UNIT_UINT8,
     0, 16,
-    STR_RES_CHN, STR_RES_MIDI_CHAN }, 
+    STR_RES_MIDI_CHAN }, 
 
-  // 50
+  // 42
   { PRM_SYS_MIDI_OUT_MODE,
     UNIT_MIDI_MODE,
     MIDI_OUT_OFF, MIDI_OUT_SOFT_THRU,
-    STR_RES_MIDI_OUT, STR_RES_MIDI_OUT }, 
+    STR_RES_MIDI_OUT }, 
 
-  // 51
+  // 43
   { PRM_SYS_DISPLAY_DELAY,
     UNIT_PAUSE,
     0, 31,
-    STR_RES_PAUSE, STR_RES_PAUSE }, 
+    STR_RES_PAUSE }, 
 
-  // 52
+  // 44
   { PRM_SYS_DISPLAY_SNAP,
     UNIT_BOOLEAN,
     0, 1,
-    STR_RES_SNAP, STR_RES_SNAP }, 
+    STR_RES_SNAP }, 
 
-  // 53
-  { PRM_SEQ_PATTERN_ROTATION,
-    UNIT_UINT8,
-    0, 15,
-    STR_RES_START, STR_RES_START }, 
-
-  // 54
-  { PRM_SEQ_PATTERN_SIZE,
-    UNIT_UINT8,
-    1, 16,
-    STR_RES_LENGTH, STR_RES_LENGTH }, 
-
-  // 55
+  // 45
   { PRM_OP_ROW,
     UNIT_INDEX,
     0, 1,
-    STR_RES_OP_, STR_RES_OPERATOR }, 
+    STR_RES_OPERATOR }, 
 
-  // 56
+  // 46
   { PRM_OP_OP1,
     UNIT_MODULATION_SOURCE,
     0, kNumModulationSources - 1,
-    STR_RES_IN1, STR_RES_IN1 }, 
+    STR_RES_IN1 }, 
 
-  // 57,
+  // 47,
   { PRM_OP_OP2,
     UNIT_MODULATION_SOURCE,
     0, kNumModulationSources - 1,
-    STR_RES_IN2, STR_RES_IN2 }, 
+    STR_RES_IN2 }, 
 
-  // 58
+  // 48
   { PRM_OP_OPERATOR,
     UNIT_CV_OPERATOR,
     OP_CV_NONE, OP_CV_LAST - 1,
-    STR_RES_OUT, STR_RES_OUT }, 
+    STR_RES_OUT }, 
 
-  // 59
+  // 49
   { PRM_FILTER_CUTOFF,
     UNIT_RAW_UINT8,
     0, 127,
-    STR_RES_CUT, STR_RES_CUTOFF }, 
+    STR_RES_CUTOFF }, 
 
-  // 60
+  // 50
   { PRM_PV_MODE,
     UNIT_FILTER_1_MODE,
     FILTER_MODE_LP, FILTER_MODE_BP,
-    STR_RES_MODE, STR_RES_MODE }, 
+    STR_RES_MODE }, 
 
-  // 61
+  // 51
   { PRM_PV_OVERDRIVE,
     UNIT_BOOLEAN,
     0, 1,
-    STR_RES_OVERDRIVE, STR_RES_OVERDRIVE }, 
+    STR_RES_OVERDRIVE }, 
 
-  // 62
+  // 52
   { PRM_PV_FM_FEEDBACK,
     UNIT_BOOLEAN,
     0, 1,
-    STR_RES__FM, STR_RES__FM }, 
+    STR_RES__FM }, 
 
-  // 63: preset-page knob 1 target (offset handled by the editor)
+  // 53: preset-page knob 1 target (offset handled by the editor)
   { 0xf0,
     UNIT_INDEX,
     0, 31,
-    STR_RES_PERFORMANCE, STR_RES_PERFORMANCE },
+    STR_RES_PERFORMANCE },
 
-  // 64: preset-page knob 2 target (offset handled by the editor)
+  // 54: preset-page knob 2 target (offset handled by the editor)
   { 0xf1,
     UNIT_INDEX,
     0, 31,
-    STR_RES_PERFORMANCE, STR_RES_PERFORMANCE },
+    STR_RES_PERFORMANCE },
 
-  // 65: preset-page knob 3 target (offset handled by the editor)
+  // 55: preset-page knob 3 target (offset handled by the editor)
   { 0xf2,
     UNIT_INDEX,
     0, 31,
-    STR_RES_PERFORMANCE, STR_RES_PERFORMANCE },
+    STR_RES_PERFORMANCE },
 
-  // 66: preset-page knob 4 target (offset handled by the editor)
+  // 56: preset-page knob 4 target (offset handled by the editor)
   { 0xf3,
     UNIT_INDEX,
     0, 31,
-    STR_RES_PERFORMANCE, STR_RES_PERFORMANCE },
+    STR_RES_PERFORMANCE },
 
-  // 67: FX type (DSP-board FX unit, unused on PVK: names in the editor)
+  // 57: FX type (DSP-board FX unit, unused on PVK: names in the editor)
   { 77,
     UNIT_FX_PROGRAM,
     0, 7,
-    STR_RES_FX_, STR_RES_FX_ },
+    STR_RES_FX_ },
 
-  // 68: FX amount
+  // 58: FX amount
   { 78,
     UNIT_UINT8,
     0, 127,
-    STR_RES_AMT, STR_RES_AMOUNT },
+    STR_RES_AMOUNT },
 
-  // 69: FX param
+  // 59: FX param
   { 79,
     UNIT_UINT8,
     0, 127,
-    STR_RES_PRM, STR_RES_PRM },
+    STR_RES_PRM },
 
-  // 70: patch volume
+  // 60: patch volume
   { 80,
     UNIT_UINT8,
     0, 127,
-    STR_RES_LEVEL, STR_RES_LEVEL },
+    STR_RES_LEVEL },
 
-  // 71: sub osc through the FX
+  // 61: sub osc through the FX
   { 81,
     UNIT_BOOLEAN,
     0, 1,
-    STR_RES_SUB, STR_RES_SUB },
+    STR_RES_SUB },
 };
 
 /* static */
@@ -634,7 +564,7 @@ Parameter ParameterManager::cached_definition_;
 
 /* static */
 Parameter ParameterManager::dummy_parameter_ = {
-  0xff, UNIT_UINT8, 0, 255, 0, 0,
+  0xff, UNIT_UINT8, 0, 255, 0,
 };
 
 /* static */
@@ -662,9 +592,9 @@ void ParameterManager::Init() {
     offset_to_id_[PRM_MOD_SOURCE + i * 3 + 2] = 35;
   }
   for (uint8_t i = 0; i < 2; ++i) {
-    offset_to_id_[PRM_OP_OP1 + i * 3] = 56;
-    offset_to_id_[PRM_OP_OP1 + i * 3 + 1] = 57;
-    offset_to_id_[PRM_OP_OP1 + i * 3 + 2] = 58;
+    offset_to_id_[PRM_OP_OP1 + i * 3] = 46;
+    offset_to_id_[PRM_OP_OP1 + i * 3 + 1] = 47;
+    offset_to_id_[PRM_OP_OP1 + i * 3 + 2] = 48;
   }
   
 }
