@@ -589,216 +589,72 @@ static const prog_Parameter parameters[kNumParameters] PROGMEM = {
     STR_RES_CUT, STR_RES_CUTOFF }, 
 
   // 63
-  { PRM_FILTER_RESONANCE,
-    UNIT_UINT8,
-    0, 63,
-    STR_RES_RESONANCE, STR_RES_RESONANCE }, 
-
-  // 64
-  { PRM_FILTER_ENV,
-    UNIT_INT8,
-    0, 63,
-    STR_RES_ENV1TVCF, STR_RES_ENV1TVCF }, 
-
-  // 65
-  { PRM_FILTER_CUTOFF_2,
-    UNIT_RAW_UINT8,
-    0, 127,
-    STR_RES_HPF, STR_RES_HPF }, 
-
-  // 66
-  { PRM_FILTER_CUTOFF_2,
-    UNIT_RAW_UINT8,
-    0, 127,
-    STR_RES_CUTOFF, STR_RES_CUTOFF }, 
-
-  // 67
-  { PRM_FILTER_RESONANCE_2,
-    UNIT_UINT8,
-    0, 63,
-    STR_RES_RESONANCE, STR_RES_RESONANCE }, 
-
-  // 68
-  { PRM_FILTER_MODE_1,
-    UNIT_FILTER_1_MODE,
-    FILTER_MODE_LP, FILTER_MODE_HP_COUPLED,
-    STR_RES_MD1, STR_RES_MODE_1 }, 
-
-  // 69
-  { PRM_FILTER_MODE_2,
-    UNIT_FILTER_2_MODE,
-    FILTER_MODE_PARALLEL_LP, FILTER_MODE_SERIAL_HP,
-    STR_RES_MD2, STR_RES_MODE_2 }, 
-
-  // 70
-  { PRM_FILTER_MODE_1,
-    UNIT_FILTER_FX_MODE,
-    0, 4,
-    STR_RES_MODE, STR_RES_MODE }, 
-
-  // 71
-  { PRM_FX_PROGRAM,
-    UNIT_FX_PROGRAM,
-    0, 15,
-    STR_RES_FX_, STR_RES_FX_PROG_ }, 
-
-  // 72
-  { PRM_FX_PARAM_1,
-    UNIT_RAW_UINT8,
-    0, 127,
-    STR_RES_PR1, STR_RES_PARAM__1 }, 
-
-  // 73
-  { PRM_FX_PARAM_2,
-    UNIT_UINT8,
-    0, 63,
-    STR_RES_PR2, STR_RES_PARAM__2 }, 
-
-  // 74
-  { PRM_FILTER_CUTOFF,
-    UNIT_RAW_UINT8,
-    0, 127,
-    STR_RES_CUT, STR_RES_CUTOFF }, 
-
-  // 75
   { PRM_PV_MODE,
     UNIT_FILTER_1_MODE,
     FILTER_MODE_LP, FILTER_MODE_BP,
     STR_RES_MODE, STR_RES_MODE }, 
 
-  // 76
+  // 64
   { PRM_PV_OVERDRIVE,
     UNIT_BOOLEAN,
     0, 1,
     STR_RES_OVERDRIVE, STR_RES_OVERDRIVE }, 
 
-  // 77
+  // 65
   { PRM_PV_FM_FEEDBACK,
     UNIT_BOOLEAN,
     0, 1,
     STR_RES__FM, STR_RES__FM }, 
 
-  // 78
-  { PRM_FILTER_CUTOFF,
-    UNIT_RAW_UINT8,
-    0, 127,
-    STR_RES_CUT, STR_RES_CUTOFF }, 
-
-  // 79
-  { PRM_FILTER_RESONANCE,
-    UNIT_UINT8,
-    0, 63,
-    STR_RES_RESONANCE, STR_RES_RESONANCE }, 
-
-  // 80
-  { PRM_4P_MODE,
-    UNIT_FILTER_4P_MODE,
-    0, 14,
-    STR_RES_MODE, STR_RES_MODE }, 
-
-  // 81
-  { PRM_4P_FLAVOUR,
-    UNIT_FILTER_4P_FLAVOUR,
-    0, 3,
-    STR_RES_FLAVOUR, STR_RES_FLAVOUR }, 
-
-  // 82
-  { PRM_DELAY_TIME,
-    UNIT_RAW_UINT8,
-    0, 127,
-    STR_RES_TIME, STR_RES_TIME }, 
-
-  // 83
-  { PRM_DELAY_LEVEL,
-    UNIT_UINT8,
-    0, 63,
-    STR_RES_LEVEL, STR_RES_LEVEL }, 
-
-  // 84
-  { PRM_DELAY_FEEDBACK,
-    UNIT_UINT8,
-    0, 15,
-    STR_RES_FDB, STR_RES_FEEDBACK }, 
-
-  // 85
-  { PRM_DELAY_FLAVOUR,
-    UNIT_UINT8,
-    0, 15,
-    STR_RES_EQ_, STR_RES_FDBCK_EQ_ },
-    
-  // 86
-  { PRM_FILTER_CUTOFF,
-    UNIT_RAW_UINT8,
-    0, 127,
-    STR_RES_CUT, STR_RES_CUTOFF }, 
-
-  // 87
-  { PRM_FILTER_RESONANCE,
-    UNIT_UINT8,
-    0, 63,
-    STR_RES_RESONANCE, STR_RES_RESONANCE }, 
-
-  // 88
-  { PRM_SP_MODE,
-    UNIT_FILTER_SP_MODE,
-    0, 3,
-    STR_RES_MODE, STR_RES_MODE }, 
-
-  // 89
-  { PRM_SP_FEEDBACK,
-    UNIT_RAW_UINT8,
-    0, 127,
-    STR_RES_FDB, STR_RES_FEEDBACK }, 
-
-  // 90: preset-page knob 1 target (offset handled by the editor)
+  // 66: preset-page knob 1 target (offset handled by the editor)
   { 0xf0,
     UNIT_INDEX,
     0, 31,
     STR_RES_PERFORMANCE, STR_RES_PERFORMANCE },
 
-  // 91: preset-page knob 2 target (offset handled by the editor)
+  // 67: preset-page knob 2 target (offset handled by the editor)
   { 0xf1,
     UNIT_INDEX,
     0, 31,
     STR_RES_PERFORMANCE, STR_RES_PERFORMANCE },
 
-  // 92: preset-page knob 3 target (offset handled by the editor)
+  // 68: preset-page knob 3 target (offset handled by the editor)
   { 0xf2,
     UNIT_INDEX,
     0, 31,
     STR_RES_PERFORMANCE, STR_RES_PERFORMANCE },
 
-  // 93: preset-page knob 4 target (offset handled by the editor)
+  // 69: preset-page knob 4 target (offset handled by the editor)
   { 0xf3,
     UNIT_INDEX,
     0, 31,
     STR_RES_PERFORMANCE, STR_RES_PERFORMANCE },
 
-  // 94: FX type (DSP-board FX unit, unused on PVK: names in the editor)
+  // 70: FX type (DSP-board FX unit, unused on PVK: names in the editor)
   { 77,
     UNIT_FX_PROGRAM,
     0, 7,
     STR_RES_FX_, STR_RES_FX_ },
 
-  // 95: FX amount
+  // 71: FX amount
   { 78,
     UNIT_UINT8,
     0, 127,
     STR_RES_AMT, STR_RES_AMOUNT },
 
-  // 96: FX param
+  // 72: FX param
   { 79,
     UNIT_UINT8,
     0, 127,
     STR_RES_PRM, STR_RES_PRM },
 
-  // 97: patch volume
+  // 73: patch volume
   { 80,
     UNIT_UINT8,
     0, 127,
     STR_RES_LEVEL, STR_RES_LEVEL },
 
-  // 98: sub osc through the FX
+  // 74: sub osc through the FX
   { 81,
     UNIT_BOOLEAN,
     0, 1,
@@ -830,10 +686,6 @@ void ParameterManager::Init() {
     // No parameter CCs: every parameter is on a knob page (matrix CC sources
     // are handled by Voice::ControlChange).
   }
-  
-  // Hack for NRPN ranges of the filter mode 1 & 2 parameters.
-  offset_to_id_[92] = 84;
-  offset_to_id_[93] = 85;
   
   // Fill modulation matrix gaps
   for (uint8_t i = 0; i < kModulationMatrixSize; ++i) {

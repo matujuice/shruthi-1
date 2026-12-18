@@ -81,7 +81,7 @@ struct Parameter {
 };
 
 typedef Parameter PROGMEM prog_Parameter;
-const uint8_t kNumParameters = 99;
+const uint8_t kNumParameters = 75;
 
 class ParameterManager {
  public:
