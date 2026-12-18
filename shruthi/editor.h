@@ -180,7 +180,7 @@ class Editor {
   static inline ParameterPage current_page() { return current_page_; }
   static inline uint8_t current_mode() { return editor_mode_; }
   static inline uint8_t leds_pattern() {
-    return page_definition_[current_page_].leds_pattern;
+    return pgm_read_byte(&page_definition_[current_page_].leds_pattern);
   }
   // Boot/saver ticker: brightness of the 8 LEDs, 0 = leftmost.
   static void ticker_levels(volatile uint8_t* levels);
@@ -295,8 +295,20 @@ class Editor {
   static uint8_t perf_[4];  // Patch parameter ids of the preset-page knobs.
   
   
-  static PageDefinition page_definition_[];
+  static const PageDefinition page_definition_[];
   static const UiHandler ui_handler_[];
+  // Both tables live in flash.
+  static inline ParameterGroup page_group() {
+    return static_cast<ParameterGroup>(
+        pgm_read_byte(&page_definition_[current_page_].group));
+  }
+  static inline uint8_t page_ui_type() {
+    return pgm_read_byte(&page_definition_[current_page_].ui_type);
+  }
+  static inline uint16_t handler(uint8_t slot) {  // slot = UiHandler field.
+    return pgm_read_word(
+        reinterpret_cast<const uint16_t*>(&ui_handler_[page_ui_type()]) + slot);
+  }
 
   static ParameterPage current_page_;
   static ParameterPage last_visited_page_[GROUP_LAST];

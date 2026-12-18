@@ -51,7 +51,7 @@ namespace shruthi {
 Editor editor;
 
 /* static */
-const UiHandler Editor::ui_handler_[] = {
+const UiHandler Editor::ui_handler_[] PROGMEM = {
   { &Editor::DisplayEditOverviewPage, &Editor::DisplayEditOverviewPage,
     &Editor::OnEditInput, &Editor::OnEditIncrement, NULL },
   { &Editor::DisplayLoadSavePage, &Editor::DisplayLoadSavePage,
@@ -66,7 +66,7 @@ const UiHandler Editor::ui_handler_[] = {
 
 // LEDs: S1 = LED_1/LED_2, S2 = LED_3, S3 = LED_4/LED_5, S4 = LED_6, S5 = MODE,
 // S6 = WRITE. FUNC pages add the S6 (FUNC) LED.
-PageDefinition Editor::page_definition_[] = {
+const PageDefinition Editor::page_definition_[] PROGMEM = {
   /* PAGE_OSC_OSC_1 */ { PAGE_OSC_OSC_2, GROUP_SYN, PARAMETER_EDITOR, LED_1_MASK },
   /* PAGE_OSC_OSC_2 */ { PAGE_OSC_OSC_MIX, GROUP_SYN, PARAMETER_EDITOR, LED_2_MASK },
   /* PAGE_OSC_OSC_MIX */ { PAGE_OSC_OSC_1, GROUP_SYN, PARAMETER_EDITOR,
@@ -778,7 +778,6 @@ static const prog_uint8_t perf_defaults[4] PROGMEM = {
 
 /* static */
 void Editor::Init() {
-  parameter_manager.Init();
   eeprom_read_block(perf_, kPerfEeprom, 4);
   for (uint8_t i = 0; i < 4; ++i) {
     if (perf_[i] > 31) {  // 0xff = never saved.
@@ -795,7 +794,7 @@ void Editor::PageChange() {
   if (current_page_ == PAGE_MOD_MATRIX) {
     subpage_ = last_visited_subpage_;
   }
-  uint8_t group = page_definition_[current_page_].group;
+  uint8_t group = page_group();
   last_visited_page_[group] = current_page_;
   // Remembered for FUNC tap = back to the main pages.
   if (group < GROUP_FX) {
@@ -804,7 +803,7 @@ void Editor::PageChange() {
   title_flash_ = current_page_ <= PAGE_SYS_PERF;
   closeup_ = false;
   
-  if (page_definition_[current_page_].ui_type == PARAMETER_EDITOR) {
+  if (page_ui_type() == PARAMETER_EDITOR) {
     memset(snapped_, false, sizeof(snapped_));
   }
   display.set_cursor_position(kLcdNoCursor);
@@ -816,10 +815,11 @@ void Editor::JumpToPageGroup(uint8_t group) {
   display_mode_ = DISPLAY_MODE_OVERVIEW;
   subpage_ = 0;
   // If we move to another group, go to the last visited page in this group.
-  if (group != page_definition_[current_page_].group) {
+  if (group != page_group()) {
     current_page_ = last_visited_page_[group];
   } else {
-    current_page_ = page_definition_[current_page_].next;
+    current_page_ = static_cast<ParameterPage>(
+        pgm_read_byte(&page_definition_[current_page_].next));
   }
   // When switching to the modulation matrix page, go back to the previously
   // edited modulation.
@@ -918,7 +918,7 @@ void Editor::OnSwitch(const Event& event) {
     // FUNC + key.
     if (id == SWITCH_MODE) {
       // FUNC + SYS: open the SETTINGS list, or go back to it from a sub-menu.
-      if (page_definition_[current_page_].group != GROUP_SYS) {
+      if (page_group() != GROUP_SYS) {
         JumpToPageGroup(GROUP_SYS);
       }
       sys_open_ = false;
@@ -934,7 +934,7 @@ void Editor::OnSwitch(const Event& event) {
   } else if (id == SWITCH_MODE) {
     ToggleLoadSaveAction();
   } else if (!closeup_ && HasCloseup(current_page_) &&
-      page_definition_[current_page_].group == id + GROUP_SYN) {
+      page_group() == id + GROUP_SYN) {
     closeup_ = true;  // Envelope/LFO: the next tap shows the shape.
     title_flash_ = true;
   } else {
@@ -947,8 +947,7 @@ void Editor::OnInput(uint8_t knob_index, uint8_t value) {
   if (popup_phase_ < 0xfe) {  // Boot words: a noisy pot must not skip them.
     popup_until_ = 0;  // A knob move replaces the popup.
   }
-  (*ui_handler_[page_definition_[current_page_].ui_type].input_handler)(
-      knob_index, value);
+  (*reinterpret_cast<void (*)(uint8_t, uint8_t)>(handler(2)))(knob_index, value);
 }
 
 /* static */
@@ -956,8 +955,7 @@ void Editor::OnIncrement(int8_t increment) {
   if (popup_phase_ < 0xfe) {
     popup_until_ = 0;
   }
-  (*ui_handler_[page_definition_[current_page_].ui_type].increment_handler)(
-      increment);
+  (*reinterpret_cast<void (*)(int8_t)>(handler(3)))(increment);
 }
 
 /* static */
@@ -971,8 +969,9 @@ void Editor::OnClick() {
   } else {
     display_mode_ = DISPLAY_MODE_OVERVIEW;
   }
-  if (ui_handler_[page_definition_[current_page_].ui_type].click_handler) {
-    (*ui_handler_[page_definition_[current_page_].ui_type].click_handler)();
+  void (*click)() = reinterpret_cast<void (*)()>(handler(4));
+  if (click) {
+    (*click)();
   }
 }
 
@@ -992,9 +991,9 @@ void Editor::Refresh() {
     return;
   }
   if (display_mode_ == DISPLAY_MODE_OVERVIEW) {
-    (*ui_handler_[page_definition_[current_page_].ui_type].overview_page)();
+    (*reinterpret_cast<void (*)()>(handler(0)))();
   } else {
-    (*ui_handler_[page_definition_[current_page_].ui_type].edit_page)();
+    (*reinterpret_cast<void (*)()>(handler(1)))();
   }
 }
 
@@ -2146,7 +2145,7 @@ void Editor::SetParameterValue(
       value = pgm_read_byte(modulation_destination_map + value);
     }
     part.SetParameter(index, RowOffset(offset), value, true);
-    if (page_definition_[current_page_].group != GROUP_SYS) {
+    if (page_group() != GROUP_SYS) {
       preset_status_ = 1;
     }
   }

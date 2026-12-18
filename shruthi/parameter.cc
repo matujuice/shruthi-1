@@ -571,32 +571,24 @@ Parameter ParameterManager::dummy_parameter_ = {
 uint8_t ParameterManager::cached_index_ = 0xff;
 
 /* static */
-uint8_t ParameterManager::offset_to_id_[160];
-
-/* static */
-void ParameterManager::Init() {
-  memset(offset_to_id_, 0xff, sizeof(offset_to_id_));
-  for (uint8_t i = 0; i < kNumParameters; ++i) {
-    const Parameter& p = parameter(i);
-    if (p.offset < 160) {
-      offset_to_id_[p.offset] = i;
+uint8_t ParameterManager::at_offset(uint8_t offset) {
+  // Matrix rows and operators share one id per column.
+  if (offset >= PRM_MOD_SOURCE &&
+      offset < PRM_MOD_SOURCE + kModulationMatrixSize * 3) {
+    return 33 + (offset - PRM_MOD_SOURCE) % 3;
+  }
+  if (offset >= PRM_OP_OP1 && offset < PRM_OP_OP1 + 6) {
+    return 46 + (offset - PRM_OP_OP1) % 3;
+  }
+  uint8_t id = 0xff;
+  if (offset < 160) {
+    for (uint8_t i = 0; i < kNumParameters; ++i) {
+      if (parameter(i).offset == offset) {
+        id = i;  // Last match wins.
+      }
     }
-    // No parameter CCs: every parameter is on a knob page (matrix CC sources
-    // are handled by Voice::ControlChange).
   }
-  
-  // Fill modulation matrix gaps
-  for (uint8_t i = 0; i < kModulationMatrixSize; ++i) {
-    offset_to_id_[PRM_MOD_SOURCE + i * 3] = 33;
-    offset_to_id_[PRM_MOD_SOURCE + i * 3 + 1] = 34;
-    offset_to_id_[PRM_MOD_SOURCE + i * 3 + 2] = 35;
-  }
-  for (uint8_t i = 0; i < 2; ++i) {
-    offset_to_id_[PRM_OP_OP1 + i * 3] = 46;
-    offset_to_id_[PRM_OP_OP1 + i * 3 + 1] = 47;
-    offset_to_id_[PRM_OP_OP1 + i * 3 + 2] = 48;
-  }
-  
+  return id;
 }
 
 /* static */

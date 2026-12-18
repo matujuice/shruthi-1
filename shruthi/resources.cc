@@ -3132,7 +3132,7 @@ const prog_uint8_t wav_res_wavetables[] PROGMEM = {
 };
 
 
-const prog_uint8_t* const waveform_table[] = {
+const prog_uint8_t* const waveform_table[] PROGMEM = {
   wav_res_bandlimited_square_0,
   wav_res_bandlimited_square_1,
   wav_res_bandlimited_square_2,

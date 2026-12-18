@@ -67,11 +67,11 @@ void Oscillator::RenderBandlimitedPwm(uint8_t* buffer) {
   uint8_t gain_1 = ~gain_2;
 
   uint8_t wave_index = balance_index & 0xf;
-  const prog_uint8_t* wave_1 = waveform_table[
-      WAV_RES_BANDLIMITED_SAW_1 + wave_index];
+  const prog_uint8_t* wave_1 = reinterpret_cast<const prog_uint8_t*>(
+      pgm_read_word(&waveform_table[WAV_RES_BANDLIMITED_SAW_1 + wave_index]));
   wave_index = U8AddClip(wave_index, 1, kNumZonesHalfSampleRate);
-  const prog_uint8_t* wave_2 = waveform_table[
-      WAV_RES_BANDLIMITED_SAW_1 + wave_index];
+  const prog_uint8_t* wave_2 = reinterpret_cast<const prog_uint8_t*>(
+      pgm_read_word(&waveform_table[WAV_RES_BANDLIMITED_SAW_1 + wave_index]));
   
   uint16_t shift = static_cast<uint16_t>(parameter_ + 128) << 8;
   // For higher pitched notes, simply use 128
@@ -122,9 +122,11 @@ void Oscillator::RenderSimpleWavetable(uint8_t* buffer) {
       (shape_ == WAVEFORM_SQUARE ? WAV_RES_BANDLIMITED_SQUARE_0  : 
       WAV_RES_BANDLIMITED_TRIANGLE_0);
 
-  const prog_uint8_t* wave_1 = waveform_table[base_resource_id + wave_index];
+  const prog_uint8_t* wave_1 = reinterpret_cast<const prog_uint8_t*>(
+      pgm_read_word(&waveform_table[base_resource_id + wave_index]));
   wave_index = U8AddClip(wave_index, 1, kNumZonesFullSampleRate);
-  const prog_uint8_t* wave_2 = waveform_table[base_resource_id + wave_index];
+  const prog_uint8_t* wave_2 = reinterpret_cast<const prog_uint8_t*>(
+      pgm_read_word(&waveform_table[base_resource_id + wave_index]));
   
   BEGIN_SAMPLE_LOOP
     UPDATE_PHASE_MORE_REGISTERS

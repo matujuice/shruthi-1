@@ -71,19 +71,15 @@ const uint8_t kNumParameters = 62;
 class ParameterManager {
  public:
   ParameterManager() { }
-  static void Init();
   
   static const Parameter& parameter(uint8_t index);
-  static uint8_t at_offset(uint8_t offset) {
-    return offset < 160 ? offset_to_id_[offset] : 0xff;
-  }
+  static uint8_t at_offset(uint8_t offset);
 
  private:
   static Parameter cached_definition_;
   static Parameter dummy_parameter_;
   static uint8_t cached_index_;
 
-  static uint8_t offset_to_id_[160];
   
   DISALLOW_COPY_AND_ASSIGN(ParameterManager);
 };
